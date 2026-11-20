@@ -617,7 +617,7 @@ int InputString(const CKBehaviorContext &behcontext)
         {
             CKParameterOut *pout = beh->GetOutputParameter(POUT_STRING);
             pout->SetValue(str, (int)strlen(str) + 1);
-            int tcaret = showcaret;
+            int tcaret = caret;
             RemoveCaret(tmp, tcaret, (int)strlen(tmp));
         }
         else
