@@ -83,8 +83,12 @@ int TTChrono(const CKBehaviorContext &behcontext)
         return CKBR_OK;
     }
 
+    if (!behcontext.TimeManager)
+        return CKBR_OWNERERROR;
+
     beh->GetOutputParameterValue(0, &elapsed);
-    elapsed += behcontext.DeltaTime;
+    // The retail block reads CKTimeManager's unscaled, unclamped frame delta.
+    elapsed += behcontext.TimeManager->GetLastDeltaTimeFree();
     beh->SetOutputParameterValue(0, &elapsed);
 
     return CKBR_ACTIVATENEXTFRAME;

@@ -12,3 +12,30 @@ ckbb_add_module(TT_Toolbox_RT
                 DXManager.cpp
                 ${BEHAVIORS_SRCS}
 )
+
+ckbb_tests_enabled(TT_Toolbox_RT _module_tests_enabled)
+if (_module_tests_enabled)
+    add_executable(TTToolboxTimeTest
+            tests/TimeTest.cpp
+            Behaviors/Chrono.cpp
+            Behaviors/GetTime.cpp
+            Behaviors/Timer.cpp
+            TimeManager.cpp
+    )
+    target_compile_features(TTToolboxTimeTest PRIVATE cxx_std_17)
+    target_include_directories(TTToolboxTimeTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(TTToolboxTimeTest PRIVATE CK2 VxMath)
+    set_target_properties(TTToolboxTimeTest PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    )
+    if (WIN32 AND TARGET SDL3::SDL3)
+        get_target_property(_sdl_type SDL3::SDL3 TYPE)
+        if (_sdl_type STREQUAL "SHARED_LIBRARY")
+            add_custom_command(TARGET TTToolboxTimeTest POST_BUILD
+                    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                    "$<TARGET_FILE:SDL3::SDL3>" "$<TARGET_FILE_DIR:TTToolboxTimeTest>"
+                    VERBATIM)
+        endif ()
+    endif ()
+    add_test(NAME TTToolboxTimeTest COMMAND TTToolboxTimeTest)
+endif ()
