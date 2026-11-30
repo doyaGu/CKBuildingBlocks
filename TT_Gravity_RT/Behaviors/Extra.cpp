@@ -217,7 +217,7 @@ int DestroyExtra(const CKBehaviorContext &behcontext)
             smallBalls = next;
         } while (next);
 
-        beh->SetLocalParameterValue(SMALLBALL_LIST, &smallBalls);
+        beh->SetLocalParameterValue(SMALLBALL_LIST, &smallBalls, sizeof(SmallBall *));
     }
 
     return CKBR_OK;

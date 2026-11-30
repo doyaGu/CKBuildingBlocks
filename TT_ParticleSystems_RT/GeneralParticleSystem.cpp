@@ -5,9 +5,32 @@
 //
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
+#include <string.h>
+
 #include "CKAll.h"
 
 #include "GeneralParticleSystem.h"
+
+static ParticleEmitter *GetParticleEmitter(CKBehavior *beh)
+{
+    if (!beh)
+        return NULL;
+    CKParameterLocal *param = beh->GetLocalParameter(0);
+    if (!param || param->GetDataSize() < static_cast<int>(sizeof(ParticleEmitter *)))
+        return NULL;
+    void *data = param->GetReadDataPtr(FALSE);
+    if (!data)
+        return NULL;
+    ParticleEmitter *pe = NULL;
+    memcpy(&pe, data, sizeof(pe));
+    return pe;
+}
+
+static void SetParticleEmitter(CKBehavior *beh, ParticleEmitter *em)
+{
+    if (beh)
+        beh->SetLocalParameterValue(0, &em, sizeof(ParticleEmitter *));
+}
 
 #define INACTIVE 0
 #define ACTIVE 1
@@ -100,7 +123,7 @@ void ShowParticles(CKBehavior *beh, CKBOOL show)
     CKGUID guid = beh->GetPrototypeGuid();
 
     // We get the emitter
-    ParticleEmitter *pe = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+    ParticleEmitter *pe = GetParticleEmitter(beh);
     if (!pe) return;
 
     // we now set the good mesh of the emitter
@@ -134,7 +157,7 @@ int GeneralParticleSystem(const CKBehaviorContext &behcontext)
     CKGUID guid = beh->GetPrototypeGuid();
 
     // We get the emitter
-    ParticleEmitter *pe = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+    ParticleEmitter *pe = GetParticleEmitter(beh);
     if (!pe)
         return CKBR_PARAMETERERROR;
 
@@ -347,7 +370,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
         // init of the local param
         ParticleEmitter *em = pm->CreateNewEmitter(guid, CKOBJID(ement));
 
-        beh->SetLocalParameterValue(0, &em, sizeof(ParticleEmitter *));
+        SetParticleEmitter(beh, em);
 
         // we now set the good mesh of the emitter
         if (!ctx->IsPlaying())
@@ -373,7 +396,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORNEWSCENE:
     {
-        ParticleEmitter *pe = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *pe = GetParticleEmitter(beh);
         if (!pe)
             return CKBR_PARAMETERERROR;
 
@@ -386,7 +409,9 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORSETTINGSEDITED:
     {
-        ParticleEmitter *pe = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *pe = GetParticleEmitter(beh);
+        if (!pe)
+            return CKBR_PARAMETERERROR;
         pe->ReadSettings(beh);
 
         if (ctx->IsPlaying() && beh->IsParentScriptActiveInScene(behcontext.CurrentScene))
@@ -395,7 +420,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORDETACH:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         // we check if it's not the cancel button
         if (em)
         {
@@ -412,13 +437,13 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
             ParticleManager *pm = (ParticleManager *)ctx->GetManagerByGuid(PARTICLE_MANAGER_GUID);
             pm->DeleteEmitter(em);
 
-            beh->SetLocalParameterObject(0, NULL);
+            SetParticleEmitter(beh, NULL);
         }
     }
     break;
     case CKM_BEHAVIORPOSTSAVE:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         if (!em) return CKBR_PARAMETERERROR;
 
         // we now set the good mesh of the emitter
@@ -431,7 +456,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORRESET:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         if (!em) return CKBR_PARAMETERERROR;
 
         em->InitParticleSystem();
@@ -442,7 +467,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORPAUSE:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         if (!em)
             return CKBR_PARAMETERERROR;
 
@@ -463,7 +488,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORPRESAVE:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         if (!em)
             return CKBR_PARAMETERERROR;
 
@@ -477,7 +502,7 @@ CKERROR GeneralParticleSystemCallback(const CKBehaviorContext &behcontext)
     break;
     case CKM_BEHAVIORRESUME:
     {
-        ParticleEmitter *em = *(ParticleEmitter **)beh->GetLocalParameterReadDataPtr(0);
+        ParticleEmitter *em = GetParticleEmitter(beh);
         if (!em)
             return CKBR_PARAMETERERROR;
 
