@@ -52,8 +52,8 @@ if (_module_tests_enabled AND NOT WIN32)
         target_compile_features(test_interface_font_manager PRIVATE cxx_std_17)
         vx_prepare_font_assets(_font_directory _font_files)
         add_custom_command(TARGET test_interface_font_manager POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:test_interface_font_manager>/data/fonts"
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_font_files} "$<TARGET_FILE_DIR:test_interface_font_manager>/data/fonts"
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:test_interface_font_manager>/Fonts"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_font_files} "$<TARGET_FILE_DIR:test_interface_font_manager>/Fonts"
                 COMMAND_EXPAND_LISTS VERBATIM)
         add_test(NAME test_interface_font_manager COMMAND test_interface_font_manager)
     endif ()

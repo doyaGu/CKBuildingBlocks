@@ -63,7 +63,7 @@ static void PrepareFace(CKBOOL italic, CKBOOL regular)
         }
         Require(found, "declared italic face");
     }
-    XString directory(SDL_GetBasePath()); directory << "data/fonts";
+    XString directory(SDL_GetBasePath()); directory << "Fonts";
     Require(SDL_CreateDirectory(directory.CStr()), "font fixture directory");
     directory << "/NotoSans-Bold.ttf";
     SDL_IOStream *output = SDL_IOFromFile(directory.CStr(), "wb");
