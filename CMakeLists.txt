@@ -1,7 +1,7 @@
 # =============================================================================
 # CKBuildingBlocks - Virtools Building Blocks Collection
 # =============================================================================
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.25)
 
 project(CKBuildingBlocks
         VERSION 2.1.0.14
