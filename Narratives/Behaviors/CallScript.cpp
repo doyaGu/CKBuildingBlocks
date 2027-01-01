@@ -14,7 +14,7 @@ int CallScript(const CKBehaviorContext &context);
 CKObjectDeclaration *FillBehaviorCallScriptDecl()
 {
     CKObjectDeclaration *od = CreateCKObjectDeclaration("Call Script");
-    od->SetDescription("Calls immediately a script.");
+    od->SetDescription("Calls immediatly a script.");
     /* rem:
     <SPAN CLASS=in>In: </SPAN>triggers the process.<BR>
     <SPAN CLASS=out>Out: </SPAN>is activated when the activated script's process is completed.<BR>
