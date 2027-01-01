@@ -66,7 +66,7 @@ CKERROR CreatePicking2dProto(CKBehaviorPrototype **pproto)
     proto->DeclareOutParameter("Intersection Point", CKPGUID_VECTOR);
     proto->DeclareOutParameter("Intersection Normal", CKPGUID_VECTOR);
     proto->DeclareOutParameter("UV Coordinates", CKPGUID_2DVECTOR);
-    proto->DeclareOutParameter("Distance from The Viewpoint", CKPGUID_FLOAT);
+    proto->DeclareOutParameter("Distance from The Viewpoint", CKPGUID_VECTOR);
     proto->DeclareOutParameter("Face Index", CKPGUID_INT);
     proto->DeclareOutParameter("Sprite", CKPGUID_SPRITE);
 
@@ -94,6 +94,8 @@ int Picking2d(const CKBehaviorContext &behcontext)
     beh->GetLocalParameterValue(1, &mouse);
 
     CKRenderContext *rend = ctx->GetPlayerRenderContext();
+    if (!rend)
+        return CKBR_BEHAVIORERROR;
 
     if (mouse)
     {
@@ -132,7 +134,7 @@ int Picking2d(const CKBehaviorContext &behcontext)
     }
 
 #if CKVERSION == 0x13022002
-    CKPICKRESULT res;
+    CKPICKRESULT res = {};
 #else
     VxIntersectionDesc res;
 #endif
@@ -156,8 +158,11 @@ int Picking2d(const CKBehaviorContext &behcontext)
             tex.y = res.TexV;
             beh->SetOutputParameterValue(3, &tex);
 
-            beh->SetOutputParameterValue(4, &(res.Distance));
-
+            // Virtools 2.1 copies three consecutive 32-bit fields starting at Distance.
+            VxVector distance(res.Distance, 0.f, 0.f);
+            memcpy(&distance.y, &res.FaceIndex, sizeof(float));
+            memcpy(&distance.z, &res.Sprite, sizeof(float));
+            beh->SetOutputParameterValue(4, &distance);
             beh->SetOutputParameterValue(5, &(res.FaceIndex));
         }
 
@@ -200,7 +205,7 @@ CKERROR Picking2dCallBackObject(const CKBehaviorContext &behcontext)
     }
     break;
 
-    case CKM_BEHAVIORCREATE:
+    case CKM_BEHAVIORATTACH:
     {
         CKBOOL mouse = FALSE;
         beh->GetLocalParameterValue(1, &mouse);
