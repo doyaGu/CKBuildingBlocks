@@ -13,7 +13,7 @@ int SaveIC(const CKBehaviorContext &context);
 
 CKObjectDeclaration *FillBehaviorSaveICDecl()
 {
-    CKObjectDeclaration *od = CreateCKObjectDeclaration("Set IC");
+    CKObjectDeclaration *od = CreateCKObjectDeclaration("Save IC");
     od->SetDescription("Saves an object's Initial Condition in the scene being played.");
     /* rem:
     <SPAN CLASS=in>In : </SPAN>triggers the process.<BR>
@@ -33,7 +33,7 @@ CKObjectDeclaration *FillBehaviorSaveICDecl()
 
 CKERROR CreateSaveICProto(CKBehaviorPrototype **pproto)
 {
-    CKBehaviorPrototype *proto = CreateCKBehaviorPrototype("Set IC");
+    CKBehaviorPrototype *proto = CreateCKBehaviorPrototype("Save IC");
     if (!proto)
         return CKERR_OUTOFMEMORY;
 
