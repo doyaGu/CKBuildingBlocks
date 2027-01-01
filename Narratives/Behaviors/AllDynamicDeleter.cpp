@@ -38,8 +38,6 @@ CKERROR CreateDynamicDeleterProto(CKBehaviorPrototype **pproto)
     proto->DeclareInput("In");
     proto->DeclareOutput("Out");
 
-    proto->DeclareInParameter("Scene", CKPGUID_SCENE);
-
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetFunction(DynamicDeleter);
 
