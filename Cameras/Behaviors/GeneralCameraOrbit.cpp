@@ -38,7 +38,7 @@ CKERROR FillGeneralCameraOrbitProto(CKBehaviorPrototype *proto)
 
     proto->DeclareLocalParameter("Initial Angles & Radius", CKPGUID_VECTOR);
     proto->DeclareLocalParameter("Rotation Angles & Radius", CKPGUID_VECTOR);
-    proto->DeclareLocalParameter("Stopping", CKPGUID_BOOL, "TRUE");
+    proto->DeclareLocalParameter("Stopping", CKPGUID_BOOL, "FALSE");
 
     proto->DeclareSetting("Limits", CKPGUID_BOOL, "TRUE");
     proto->DeclareSetting("Returns", CKPGUID_BOOL, "TRUE");
@@ -66,7 +66,7 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
     float delta = behcontext.DeltaTime;
 
     // Current state of the behavior
-    CKBOOL stopping;
+    CKBOOL stopping = FALSE;
 
     // Indicates the behavior we are stopping if returns, stop otherwise
     CKBOOL Returns = TRUE;
@@ -78,22 +78,18 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
         // Set IO State
         beh->ActivateInput(1, FALSE);
 
-        // A protection in case we stop the behavior before having started it
-        VxVector InitialAngles;
-        beh->GetLocalParameterValue(LOCAL_INIT, &InitialAngles);
-
-        // Get current position
-        VxVector RotationAngles;
-        beh->GetLocalParameterValue(LOCAL_ROT, &RotationAngles);
-
-        // Stopping Now
-        stopping = TRUE;
-        beh->SetLocalParameterValue(LOCAL_STOPPING, &stopping);
-        if (!Returns || ((RotationAngles.x == 0) && (RotationAngles.y == 0)))
+        VxVector initial;
+        beh->GetLocalParameterValue(LOCAL_INIT, &initial);
+        if (!Returns || initial.x == INF)
         {
             beh->ActivateOutput(1, TRUE);
+            initial.Set(INF, INF, INF);
+            beh->SetLocalParameterValue(LOCAL_INIT, &initial);
             return CKBR_OK;
         }
+
+        stopping = TRUE;
+        beh->SetLocalParameterValue(LOCAL_STOPPING, &stopping);
     }
 
     // Gets the current camera
@@ -119,10 +115,6 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
         beh->ActivateInput(0, FALSE);
         beh->ActivateOutput(0, TRUE);
 
-        // Not Stopping
-        stopping = FALSE;
-        beh->SetLocalParameterValue(LOCAL_STOPPING, &stopping);
-
         // Compute the Initial Angles, the radius
         VxVector InitialPosition;
         Camera->GetPosition(&InitialPosition, TargetRef);
@@ -139,7 +131,7 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
             d = -1;
         else if (d > 1)
             d = 1;
-        InitialAngles.y = acosf(d);
+        InitialAngles.y = (float)acos((double)d);
 
         // Horizontal Polar Angle
         InitialPosition.y = 0;
@@ -150,7 +142,7 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
             d = -1;
         else if (d > 1)
             d = 1;
-        InitialAngles.x = acosf(d);
+        InitialAngles.x = (float)acos((double)d);
         d = DotProduct(InitialPosition, VxVector::axisZ());
         if (d < 0)
             InitialAngles.x *= -1;
@@ -186,35 +178,9 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
     // Get the input manager
     CKInputManager *input = (CKInputManager *)behcontext.Context->GetManagerByGuid(INPUT_MANAGER_GUID);
 
-    // Call the input processing function
+    if (!input)
+        return CKBR_GENERICERROR;
     InputFunction(&RotationAngles, beh, input, delta, Returns, stopping);
-
-    // Do nothing when initial angle were not initialized.
-    // Simply stop the BB. No output activated.
-    if ((InitialAngles.x == INF) || (RotationAngles.x == INF))
-        return CKBR_OK;
-
-    // When we are exactly on the top or the bottom of the target, +/-90 degree,
-    // The LookAt BB won't rotate the camera when we turn right or left as
-    // it already looks at the target. Therefore, when we are at +/-90 degree, we
-    // add or remove a little something.
-    if ((RotationAngles.y == PI / 2) || (RotationAngles.y == -PI / 2))
-    {
-        // Get Min, Max
-        // If equals, nothing to change, it is the given value.
-        float MinH = -PI / 2;
-        float MaxH = PI / 2;
-        beh->GetInputParameterValue(IN_MIN_H, &MinH);
-        beh->GetInputParameterValue(IN_MAX_H, &MaxH);
-        if (MaxH - MinH > 2 * STEP)
-        {
-            float sign = (RotationAngles.y > 0) ? 1.0f : -1.0f;
-            if (MaxH >= sign * PI / 2 + STEP)
-                RotationAngles.y += STEP;
-            else
-                RotationAngles.y -= STEP;
-        }
-    }
 
     // We memorize the new state with modulos
     RotationAngles.x = (float)fmod(RotationAngles.x, 2 * PI);
@@ -223,9 +189,12 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
 
     // Computes the coordinates of the camera in the target referential thanks to the
     // current polar angles and radius information. And moves the camera
-    VxVector Position;
-    Position = InitialAngles + RotationAngles;
-    Position = Position.z * (cosf(Position.x) * sinf(Position.y) * VxVector::axisX() + sinf(Position.x) * sinf(Position.y) * VxVector::axisZ() + cosf(Position.y) * VxVector::axisY());
+    VxVector polar = InitialAngles + RotationAngles;
+    double horizontal = sin((double)polar.y);
+    VxVector Position((float)(cos((double)polar.x) * horizontal),
+                      (float)cos((double)polar.y),
+                      (float)(sin((double)polar.x) * horizontal));
+    Position *= polar.z;
     Position += TargetPosition;
     Camera->SetPosition(&Position, TargetRef, FALSE);
 
@@ -233,34 +202,12 @@ int GeneralCameraOrbit(const CKBehaviorContext &behcontext, INPUTPROCESSFUNCTION
     CK3dEntity *CameraTarget;
     CKBOOL CameraHasTarget = CKIsChildClassOf(Camera, CKCID_TARGETCAMERA) && (CameraTarget = ((CKTargetCamera *)Camera)->GetTarget());
 
-    // Orients the Camera. The LookAt implies that when the camera reach
-    // the 90 degree, it may be flipped and suddenly have the head up and down.
-    // Therefore, we use the target for target cameras as we have to use the
-    // target. But for free cameras, we do our own look at using our rotation
-    // angle to avoid this problem.
     if (CameraHasTarget)
         CameraTarget->SetPosition(&TargetPosition, TargetRef, TRUE);
     else
-    {
-        // New direction
-        VxVector Dir;
-        Dir = TargetPosition - Position;
+        Camera->LookAt(&TargetPosition, TargetRef, FALSE);
 
-        // Temp Right Value
-        VxMatrix mat;
-        VxVector R(0, 0, -1); // Up for (0,0) angle
-        Vx3DMatrixFromRotationAndOrigin(mat, VxVector::axisY(), VxVector(0, 0, 0), InitialAngles.x + RotationAngles.x);
-        R.Rotate(mat);
-
-        // Get Up
-        VxVector Up;
-        Up = CrossProduct(R, Dir);
-
-        Camera->SetOrientation(&Dir, &Up, NULL, TargetRef);
-        // Camera->LookAt(&TargetPosition,TargetRef);
-    }
-
-    // Stop is finished, reset values.
+    // Exit once both angles have returned to zero.
     if (stopping && ((RotationAngles.x == 0) && (RotationAngles.y == 0)))
     {
         beh->ActivateOutput(1, TRUE);
@@ -282,14 +229,11 @@ CKERROR GeneralCameraOrbitCallback(const CKBehaviorContext &context)
 
     switch (context.CallbackMessage)
     {
-    case CKM_BEHAVIORCREATE:
+    case CKM_BEHAVIORATTACH:
     case CKM_BEHAVIORLOAD:
     {
         VxVector InitialAngles(INF, INF, INF);
         beh->SetLocalParameterValue(LOCAL_INIT, &InitialAngles);
-
-        VxVector RotationAngles(0, 0, 0);
-        beh->SetLocalParameterValue(LOCAL_ROT, &RotationAngles);
     }
     break;
 

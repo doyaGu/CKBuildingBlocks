@@ -91,7 +91,7 @@ CKERROR CreateMouseCameraOrbitProto(CKBehaviorPrototype **pproto)
 
     // Set the execution functions
     proto->SetFunction(MouseCameraOrbit);
-    proto->SetBehaviorCallbackFct(MouseCameraOrbitCallback, CKCB_BEHAVIORSETTINGSEDITED | CKCB_BEHAVIORLOAD | CKCB_BEHAVIORCREATE);
+    proto->SetBehaviorCallbackFct(MouseCameraOrbitCallback, CKCB_BEHAVIORSETTINGSEDITED | CKCB_BEHAVIORLOAD | CKCB_BEHAVIORATTACH);
 
     // return OK
     *pproto = proto;
@@ -228,7 +228,7 @@ CKERROR MouseCameraOrbitCallback(const CKBehaviorContext &context)
 
     switch (context.CallbackMessage)
     {
-    case CKM_BEHAVIORCREATE:
+    case CKM_BEHAVIORATTACH:
     case CKM_BEHAVIORLOAD:
     {
         VxVector InitialAngles(INF, INF, INF);

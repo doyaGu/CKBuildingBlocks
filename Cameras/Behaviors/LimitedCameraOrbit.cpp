@@ -90,7 +90,7 @@ CKERROR CreateKeyboardCameraOrbitProto(CKBehaviorPrototype **pproto)
 
     // Set the execution functions
     proto->SetFunction(KeyboardCameraOrbit);
-    proto->SetBehaviorCallbackFct(GeneralCameraOrbitCallback, CKCB_BEHAVIORSETTINGSEDITED | CKCB_BEHAVIORLOAD | CKCB_BEHAVIORCREATE);
+    proto->SetBehaviorCallbackFct(GeneralCameraOrbitCallback, CKCB_BEHAVIORSETTINGSEDITED | CKCB_BEHAVIORLOAD | CKCB_BEHAVIORATTACH);
 
     // return OK
     *pproto = proto;
