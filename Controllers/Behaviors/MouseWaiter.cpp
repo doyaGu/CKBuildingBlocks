@@ -88,7 +88,6 @@ CKERROR CreateMouseWaiterProto(CKBehaviorPrototype **pproto)
 
     proto->DeclareSetting("Stay Active", CKPGUID_BOOL, "TRUE");
     proto->DeclareSetting("Outputs", CKGUID(0x7abe0373, 0x1c366a1b), "Move,Left Button Down,Left Button Up,Right Button Down,Right Button Up,Middle Button Down,Middle Button Up,Roll Received");
-    proto->DeclareSetting("Notify Only if Action Inside 3D Window", CKPGUID_BOOL, "FALSE");
 
     proto->SetBehaviorFlags((CK_BEHAVIOR_FLAGS)(CKBEHAVIOR_INTERNALLYCREATEDINPUTS | CKBEHAVIOR_INTERNALLYCREATEDOUTPUTS | CKBEHAVIOR_INTERNALLYCREATEDOUTPUTPARAMS));
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
@@ -138,18 +137,6 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
     int mef = 0xffff;
     beh->GetLocalParameterValue(1, &mef);
 
-    CKBOOL constraint = 0;
-    beh->GetLocalParameterValue(2, &constraint);
-
-    if (constraint)
-    {
-        CKRenderContext *rc = behcontext.Context->GetPlayerRenderContext();
-        VxRect rect;
-        rc->GetWindowRect(rect, TRUE);
-        if (rect.IsInside(mousePos))
-            constraint = FALSE;
-    }
-
     int pos = 0;
     CKBehaviorIO *out;
     CKBOOL oneactive = FALSE;
@@ -163,11 +150,6 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
     CKBOOL left_old, left_new; // we handle the left mouse button
     beh->GetOutputParameterValue(2, &left_old);
     left_new = input->IsMouseButtonDown(CK_MOUSEBUTTON_LEFT);
-
-    if (left_new)
-    {
-        int a = 0;
-    }
 
     beh->SetOutputParameterValue(2, &left_new);
 
@@ -202,11 +184,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (!left_old && left_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -217,11 +196,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (left_old && !left_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -234,11 +210,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (!right_old && right_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -249,11 +222,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (right_old && !right_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -266,11 +236,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (!middle_old && middle_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -281,11 +248,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (middle_old && !middle_new)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -298,11 +262,8 @@ int MouseWaiter(const CKBehaviorContext &behcontext)
         {
             if (wheelDir)
             {
-                if (!constraint)
-                {
-                    out->Activate(TRUE);
-                    oneactive = TRUE;
-                }
+                out->Activate(TRUE);
+                oneactive = TRUE;
             }
         }
         ++pos;
@@ -325,14 +286,6 @@ CKERROR MouseWaiterCallBack(const CKBehaviorContext &behcontext)
 
     switch (behcontext.CallbackMessage)
     {
-    case CKM_BEHAVIORRESET:
-    case CKM_BEHAVIORRESUME:
-    {
-        CKBOOL f = FALSE;
-        beh->SetOutputParameterValue(2, &f);
-        beh->SetOutputParameterValue(3, &f);
-        beh->SetOutputParameterValue(4, &f);
-    };
     case CKM_BEHAVIORSETTINGSEDITED:
     {
         CKBOOL sa = TRUE;
