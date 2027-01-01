@@ -197,6 +197,7 @@ set(CKBB_ALL_MODULES
         Materials-Textures
         MeshModifiers
         MidiManager
+        MultiUserClient
         Narratives
         ParticleSystems
         Sounds
