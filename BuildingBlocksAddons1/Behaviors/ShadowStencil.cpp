@@ -10,6 +10,7 @@
 CKObjectDeclaration *FillBehaviorShadowStencilDecl();
 CKERROR CreateShadowStencilProto(CKBehaviorPrototype **);
 int ShadowStencil(const CKBehaviorContext &behcontext);
+CKERROR ShadowStencilCallback(const CKBehaviorContext &behcontext);
 
 extern const char *shadowStencilCasterAttributeName;
 extern const char *shadowStencilCasterMeshAttributeName;
@@ -56,9 +57,16 @@ CKERROR CreateShadowStencilProto(CKBehaviorPrototype **pproto)
 
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetFunction(ShadowStencil);
+    proto->SetBehaviorCallbackFct(ShadowStencilCallback);
     proto->SetBehaviorFlags(CKBEHAVIOR_TARGETABLE);
 
     *pproto = proto;
+    return CK_OK;
+}
+
+// Retail registers an empty behavior callback. Rendering uses the context callbacks.
+CKERROR ShadowStencilCallback(const CKBehaviorContext &)
+{
     return CK_OK;
 }
 
@@ -981,7 +989,7 @@ int ShadowStencil(const CKBehaviorContext &behcontext)
     int bppStencil = 0;
     rc->GetPixelFormat(NULL, NULL, &bppStencil);
 
-    if (!bppStencil)
+    if (!bppStencil || !behcontext.CurrentRenderContext)
         return CKBR_ACTIVATENEXTFRAME;
 
     behcontext.CurrentRenderContext->AddPostRenderCallBack(ShadowStencilPostRender, (void *)(uintptr_t)beh->GetID(), TRUE, TRUE);
