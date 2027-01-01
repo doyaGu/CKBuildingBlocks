@@ -1,5 +1,5 @@
 //
-// 3DTrans.cpp : Defines the initialization routines for the DLL.
+// MIDI behavior and manager registration.
 //
 #include "CKAll.h"
 #include "MidiManager.h"
@@ -23,17 +23,19 @@
 
 CKERROR InitInstance(CKContext* context);
 CKERROR ExitInstance(CKContext* context);
-void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg);
+PLUGIN_EXPORT void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg);
 
 #define MIDI_BEHAVIOR	CKGUID(0x58176f2d,0x6b80544c)
 #define CKOGUID_ISNOTEACTIVE    CKDEFINEGUID(0x25d70112,0x683835b8)
 
 CKPluginInfo g_PluginInfo[2];
 
-int CKGetPluginInfoCount() { return 2; }
+PLUGIN_EXPORT int CKGetPluginInfoCount() { return 2; }
 
-CKPluginInfo* CKGetPluginInfo(int Index)
+PLUGIN_EXPORT CKPluginInfo *CKGetPluginInfo(int Index)
 {
+    if (Index < 0 || Index >= 2)
+        return NULL;
 	g_PluginInfo[0].m_Author			= "Virtools";
 	g_PluginInfo[0].m_Description		= "Midi Building Blocks";
 	g_PluginInfo[0].m_Extension			= "";
