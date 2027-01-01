@@ -75,7 +75,6 @@ CKERROR CreateRayIntersectionProto(CKBehaviorPrototype **pproto)
     proto->DeclareOutParameter("Intersection Point", CKPGUID_VECTOR);
     proto->DeclareOutParameter("Intersection Normal", CKPGUID_VECTOR);
     proto->DeclareOutParameter("Distance", CKPGUID_FLOAT);
-    proto->DeclareOutParameter("Body Part", CKPGUID_3DENTITY);
 
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetFunction(RayIntersection);
@@ -339,22 +338,8 @@ int RayIntersection(const CKBehaviorContext &behcontext)
         {
             CK3dEntity *ent = idesc.m_MinEntity;
 
-            if (beh->GetOutputParameterCount() == 7)
-            { // check if there is the bodypart output param
-                if (CKIsChildClassOf(idesc.m_MinEntity, CKCID_CHARACTER))
-                {
-                    ent = (CK3dEntity *)(idesc.m_MinDesc.Object);
-                    beh->SetOutputParameterObject(6, ent);
-                }
-                else
-                {
-                    beh->SetOutputParameterObject(6, NULL);
-                }
-            }
-
             // find the nearest vertex
             CKMesh *mesh = ent->GetCurrentMesh();
-            ;
             if (mesh)
             {
                 int i1, i2, i3;
