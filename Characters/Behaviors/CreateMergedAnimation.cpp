@@ -58,8 +58,7 @@ CKERROR CreateCreateMergedAnimationProto(CKBehaviorPrototype **pproto)
 
     proto->SetBehaviorCallbackFct(CreateMergedAnimationCB);
 
-    proto->SetFlags(CK_BEHAVIORPROTOTYPE_OBSOLETE);
-    //	proto->SetFunction(NULL);
+    proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
 
     *pproto = proto;
     return CK_OK;
@@ -77,16 +76,25 @@ CKERROR CreateMergedAnimationCB(const CKBehaviorContext &behcontext)
         CKKeyedAnimation *anim2 = (CKKeyedAnimation *)beh->GetInputParameterObject(1);
         CKKeyedAnimation *res = (CKKeyedAnimation *)beh->GetOutputParameterObject(0);
         CKCharacter *owner = (CKCharacter *)beh->GetOwner();
-        if (!res)
-            if (anim1 && anim2)
-            {
-                res = (CKKeyedAnimation *)anim1->CreateMergedAnimation(anim2);
-                // res->GetBodyPartList();
-                if (res)
-                    owner->AddAnimation(res);
+        if (res || !anim1 || !anim2 || !owner)
+            break;
 
-                beh->SetOutputParameterObject(0, res);
-            }
+        // The 2.1 editor leaves the output empty when both source names are absent.
+        if (!anim1->GetName() && !anim2->GetName())
+            break;
+
+        res = (CKKeyedAnimation *)anim1->CreateMergedAnimation(anim2, FALSE);
+        if (res)
+        {
+            XString name;
+            if (anim1->GetName())
+                name << anim1->GetName();
+            if (anim2->GetName())
+                name << anim2->GetName();
+            res->SetName(name.CStr());
+            owner->AddAnimation(res);
+        }
+        beh->SetOutputParameterObject(0, res);
     }
     break;
     }
