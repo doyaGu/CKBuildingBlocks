@@ -9,8 +9,7 @@
 
 CKObjectDeclaration *FillBehaviorScreenMappingDecl();
 CKERROR CreateScreenMappingProto(CKBehaviorPrototype **);
-int ScreenMappingPreRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void *Argument);
-int ScreenMappingPostRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void *Argument);
+CKERROR ScreenMappingCallback(const CKBehaviorContext &behcontext);
 int ScreenMappingRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void *Argument);
 int ScreenMapping(const CKBehaviorContext &behcontext);
 
@@ -51,12 +50,75 @@ CKERROR CreateScreenMappingProto(CKBehaviorPrototype **pproto)
     proto->DeclareInParameter("Screen UVs", CKPGUID_RECT, "(0.0,0.0),(1.0,1.0)");
     proto->DeclareInParameter("Rotation", CKPGUID_ANGLE);
     proto->DeclareSetting("Disable Perspective Correction", CKPGUID_BOOL, "FALSE");
+    proto->DeclareLocalParameter("Is forcing", CKPGUID_BOOL, "FALSE");
 
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetFunction(ScreenMapping);
+    proto->SetBehaviorCallbackFct(ScreenMappingCallback);
     proto->SetBehaviorFlags(CKBEHAVIOR_TARGETABLE);
 
     *pproto = proto;
+    return CK_OK;
+}
+
+static int ForceScreenMapping(const CKBehaviorContext &behcontext, CK3dEntity *ent, CKMesh *mesh)
+{
+    if (mesh->GetMaterialCount() != 1)
+    {
+        behcontext.Context->OutputToConsole("There must be only one material for disabling perspective correction");
+        return CKBR_GENERICERROR;
+    }
+
+    CKBehavior *beh = behcontext.Behavior;
+    ent->SetRenderCallBack(ScreenMappingRenderCallBack, beh);
+    CKBOOL forcing = TRUE;
+    beh->SetLocalParameterValue(1, &forcing);
+    return CKBR_OK;
+}
+
+CKERROR ScreenMappingCallback(const CKBehaviorContext &behcontext)
+{
+    CKBehavior *beh = behcontext.Behavior;
+    CKBOOL forcing = FALSE;
+    beh->GetLocalParameterValue(1, &forcing);
+    switch (behcontext.CallbackMessage)
+    {
+    case CKM_BEHAVIORATTACH:
+    case CKM_BEHAVIORLOAD:
+    case CKM_BEHAVIORSETTINGSEDITED:
+    {
+        CKBOOL disable = FALSE;
+        beh->GetLocalParameterValue(0, &disable);
+        if (!disable)
+            break;
+        if (forcing)
+            return CK_OK;
+        CK3dEntity *ent = (CK3dEntity *)beh->GetTarget();
+        if (!ent)
+            return CKBR_OWNERERROR;
+        CKMesh *mesh = ent->GetCurrentMesh();
+        return mesh ? ForceScreenMapping(behcontext, ent, mesh) : CK_OK;
+    }
+    case CKM_BEHAVIORNEWSCENE:
+        if (beh->IsParentScriptActiveInScene(behcontext.CurrentScene))
+            return CK_OK;
+        break;
+    case CKM_BEHAVIORDETACH:
+    case CKM_BEHAVIORPAUSE:
+    case CKM_BEHAVIORRESET:
+    case CKM_BEHAVIORDEACTIVATESCRIPT:
+        break;
+    default:
+        return CK_OK;
+    }
+
+    CK3dEntity *ent = (CK3dEntity *)beh->GetTarget();
+    if (forcing && ent)
+    {
+        ent->RemoveRenderCallBack();
+        forcing = FALSE;
+        beh->SetLocalParameterValue(1, &forcing);
+    }
     return CK_OK;
 }
 
@@ -76,35 +138,28 @@ int ScreenMapping(const CKBehaviorContext &behcontext)
     if (!mesh)
         return CKBR_OK;
 
-    CKBOOL forcenocorrect = FALSE;
-    beh->GetLocalParameterValue(0, &forcenocorrect);
-
-    if (forcenocorrect)
-    {
-        if (mesh->GetMaterialCount() != 1)
-        {
-            behcontext.Context->OutputToConsole("There must be only one material for disabling perspective correction");
-            return CKBR_GENERICERROR;
-        }
-        // add render callbacks
-        ent->AddPreRenderCallBack(ScreenMappingPreRenderCallBack, beh, TRUE);
-        ent->AddPostRenderCallBack(ScreenMappingPostRenderCallBack, NULL, TRUE);
+    CKBOOL forcing = FALSE;
+    beh->GetLocalParameterValue(1, &forcing);
+    if (forcing)
         return CKBR_OK;
-    }
+
+    CKBOOL disable = FALSE;
+    beh->GetLocalParameterValue(0, &disable);
+    if (disable)
+        return ForceScreenMapping(behcontext, ent, mesh);
 
     // Vertices
     CKDWORD vStride;
     VxVector *vertices = (VxVector *)mesh->GetPositionsPtr(&vStride);
     int verticescount = mesh->GetVertexCount();
 
-    // Faces
-    int facescount = mesh->GetFaceCount();
-
-    ///
-    // UV Calculation
-
     CKRenderContext *dev = behcontext.CurrentRenderContext;
+    if (!dev || !vertices || !verticescount)
+        return CKBR_OK;
+
     VxDrawPrimitiveData *data = dev->GetDrawPrimitiveStructure(CKRST_DP_TR_CL_VNT, verticescount);
+    if (!data)
+        return CKBR_OK;
 
     VxTransformData tdata;
     tdata.InVertices = vertices;
@@ -209,27 +264,6 @@ int ScreenMapping(const CKBehaviorContext &behcontext)
 }
 
 /****************************************************************************
-This callback sets the render callback of the entity
-****************************************************************************/
-int ScreenMappingPreRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void *Argument)
-{
-    CKBehavior *beh = (CKBehavior *)Argument;
-    ent->SetRenderCallBack(ScreenMappingRenderCallBack, beh);
-
-    return 1;
-}
-
-/****************************************************************************
-This callback removes the render callback of the entity
-****************************************************************************/
-int ScreenMappingPostRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void *Argument)
-{
-    ent->RemoveRenderCallBack();
-
-    return 1;
-}
-
-/****************************************************************************
 Replace standard rendering, by a callback that transform
 every vertex to screen before rendering ,
 the w coordinates of these vertex which is normally used for
@@ -252,7 +286,12 @@ int ScreenMappingRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void 
     int Facescount = mesh->GetFaceCount();
     CKWORD *Indices = mesh->GetFacesIndices();
 
+    if (!Vertices || !VertexCount || !Indices || !Facescount)
+        return 0;
+
     VxDrawPrimitiveData *data = Dev->GetDrawPrimitiveStructure(CKRST_DP_VCT, VertexCount);
+    if (!data)
+        return 0;
 
     VxTransformData tdata;
     tdata.InVertices = Vertices;
@@ -353,6 +392,8 @@ int ScreenMappingRenderCallBack(CKRenderContext *Dev, CKRenderObject *ent, void 
     }
 
     CKMaterial *Mat = mesh->GetMaterial(0);
+    if (!Mat)
+        return 0;
 
     Mat->SetAsCurrent(Dev, FALSE);
     Dev->DrawPrimitive(VX_TRIANGLELIST, Indices, Facescount * 3, data);
