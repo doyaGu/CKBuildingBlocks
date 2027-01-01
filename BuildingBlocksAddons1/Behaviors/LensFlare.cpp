@@ -113,7 +113,7 @@ CKObjectDeclaration *FillBehaviorLensFlareDecl()
     od->SetGuid(CKGUID(0x76926718, 0x7ee807d5));
     od->SetAuthorGuid(VIRTOOLS_GUID);
     od->SetAuthorName("Virtools");
-    od->SetVersion(0x00020000);
+    od->SetVersion(0x00010000);
     od->SetCreationFunction(CreateLensFlareProto);
     od->SetCompatibleClassId(CKCID_LIGHT);
     od->SetCategory("Lights/FX");
@@ -181,6 +181,8 @@ int LensFlare(const CKBehaviorContext &behcontext)
         }
     }
 
+    if (!behcontext.CurrentRenderContext)
+        return CKBR_BEHAVIORERROR;
     behcontext.CurrentRenderContext->AddPostRenderCallBack(RenderLensFlare, (void *)(uintptr_t)beh->GetID(), TRUE);
 
     if (readarray)
@@ -188,7 +190,7 @@ int LensFlare(const CKBehaviorContext &behcontext)
         CKDataArray *array = (CKDataArray *)beh->GetInputParameterObject(0);
         // Reading Flares Values
         FlaresArray *flares = *(FlaresArray **)beh->GetLocalParameterReadDataPtr(0);
-        if (array)
+        if (array && flares)
         {
             // Array Specified
             // we check for the number of Flares
@@ -292,18 +294,25 @@ CKERROR LensFlareCallback(const CKBehaviorContext &behcontext)
 
     switch (behcontext.CallbackMessage)
     {
-    case CKM_BEHAVIORCREATE:
+    case CKM_BEHAVIORATTACH:
     case CKM_BEHAVIORLOAD:
     {
-        // Default behavior, one Texture at the exact place of the light
-        FlaresArray *farray = new FlaresArray;
-        beh->SetLocalParameterValue(0, &farray, sizeof(FlaresArray *));
+        FlaresArray *flares = NULL;
+        beh->GetLocalParameterValue(0, &flares);
+        if (flares)
+            break;
+        flares = new FlaresArray;
+        beh->SetLocalParameterValue(0, &flares, sizeof(flares));
     }
     break;
+    case CKM_BEHAVIORDETACH:
     case CKM_BEHAVIORDELETE:
     {
-        FlaresArray *flares = *(FlaresArray **)beh->GetLocalParameterReadDataPtr(0);
+        FlaresArray *flares = NULL;
+        beh->GetLocalParameterValue(0, &flares);
         delete flares;
+        flares = NULL;
+        beh->SetLocalParameterValue(0, &flares, sizeof(flares));
     }
     break;
     }
@@ -457,11 +466,6 @@ void RenderLensFlare(CKRenderContext *dev, void *arg)
     Vx2DVector sizemul(1.0f, 1.0f);
     beh->GetInputParameterValue(2, &sizemul);
     sizemul *= 0.5f;
-
-    if (beh->GetVersion() == 0x00020000)
-    {
-        sizemul *= lookAt.z / 1.01f;
-    }
 
     // we don't let write to the ZBuffer
     CKTexture *tex = (CKTexture *)beh->GetInputParameterObject(1);
