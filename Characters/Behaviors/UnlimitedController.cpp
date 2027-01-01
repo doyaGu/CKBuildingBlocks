@@ -102,7 +102,7 @@ CKERROR CreateUnlimitedControllerBehaviorProto(CKBehaviorPrototype **pproto)
     proto->DeclareOutParameter("Current Step (0..1)", CKPGUID_FLOAT);
     proto->DeclareOutParameter("Current Frame", CKPGUID_FLOAT);
 
-    proto->DeclareSetting("Detection Offset", CKPGUID_FLOAT, "0.05");
+    proto->DeclareSetting("Detection Offset", CKPGUID_FLOAT, "0");
 
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetBehaviorFlags((CK_BEHAVIOR_FLAGS)(CKBEHAVIOR_MESSAGERECEIVER | CKBEHAVIOR_CUSTOMEDITDIALOG | CKBEHAVIOR_INTERNALLYCREATEDINPUTPARAMS));
