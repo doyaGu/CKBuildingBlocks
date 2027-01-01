@@ -19,7 +19,7 @@ int FlowLayout2D(const CKBehaviorContext &behcontext);
 CKObjectDeclaration *FillBehaviorFlowLayout2DDecl()
 {
 	CKObjectDeclaration *od = CreateCKObjectDeclaration("2D Flow Layout");
-	od->SetDescription("Organize a set of 2D entities horizontally or vertically");
+	od->SetDescription("Organize a set of 2D entities horizontaly or verticaly");
 	/* rem:
 	<SPAN CLASS=in>In: </SPAN>triggers the process.<BR>
 	<SPAN CLASS=out>Out: </SPAN>is activated when the process is completed.<BR>
