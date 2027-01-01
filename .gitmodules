@@ -5,3 +5,7 @@
 	path = physics_RT
 	url = https://github.com/doyaGu/physics_RT.git
 	branch = main
+[submodule "Physics"]
+	path = Physics
+	url = https://github.com/doyaGu/CKPhysics.git
+	branch = main
