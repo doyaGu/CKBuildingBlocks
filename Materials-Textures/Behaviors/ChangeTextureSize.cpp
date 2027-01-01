@@ -37,7 +37,7 @@ CKERROR CreateChangeTextureSizeProto(CKBehaviorPrototype **pproto)
     proto->DeclareOutput("Out");
 
     proto->DeclareInParameter("Size", CKPGUID_2DVECTOR, "64,64");
-    proto->DeclareInParameter("Clear", CKPGUID_BOOL, "FALSE");
+    proto->DeclareInParameter("Clear", CKPGUID_BOOL, "TRUE");
 
     proto->SetBehaviorFlags(CKBEHAVIOR_TARGETABLE);
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
