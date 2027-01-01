@@ -54,7 +54,7 @@ option(CKBB_BUILD_SHARED "Build building blocks as DLLs (SHARED)" ON)
 option(CKBB_BUILD_STATIC "Build building blocks as static libraries (STATIC)" OFF)
 option(CKBB_INSTALL "Generate install target" ${CKBB_IS_TOP_LEVEL})
 option(CKBB_BUILD_TESTS "Build the test suite" ${CKBB_IS_TOP_LEVEL})
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CKBBTests.cmake")
+include(cmake/CKBBModule.cmake)
 
 # =============================================================================
 # CMake modules
@@ -91,7 +91,7 @@ if (MSVC)
     add_compile_definitions(
             _CRT_SECURE_NO_WARNINGS
             _CRT_NONSTDC_NO_WARNINGS
-    )
+)
 endif ()
 
 # =============================================================================
@@ -143,7 +143,7 @@ if (NOT TARGET VxMath OR NOT TARGET CK2)
                     virtools_sdk
                     GIT_REPOSITORY https://github.com/doyaGu/Virtools-SDK-2.1.git
                     GIT_TAG 3f4377c5937c77f60ea0eed5f9ef9ea3f784317c
-            )
+)
             message(STATUS "[CKBuildingBlocks] Downloading Virtools SDK")
             FetchContent_MakeAvailable(virtools_sdk)
             set(VIRTOOLS_SDK_PATH "${virtools_sdk_SOURCE_DIR}" CACHE PATH "Path to the Virtools SDK" FORCE)
@@ -156,7 +156,7 @@ if (NOT TARGET VxMath OR NOT TARGET CK2)
     find_path(VIRTOOLS_SDK_INCLUDE_DIR CKAll.h
             HINTS $ENV{VIRTOOLS_SDK_PATH} ${VIRTOOLS_SDK_PATH}
             PATH_SUFFIXES Include Includes include includes
-    )
+)
     if (NOT VIRTOOLS_SDK_INCLUDE_DIR)
         message(FATAL_ERROR "Virtools SDK headers not found. Expected CKAll.h under ${VIRTOOLS_SDK_PATH}.")
     endif ()
@@ -165,7 +165,7 @@ if (NOT TARGET VxMath OR NOT TARGET CK2)
         find_library(VIRTOOLS_SDK_${_lib}_LIB NAMES ${_lib}
                 HINTS $ENV{VIRTOOLS_SDK_PATH} ${VIRTOOLS_SDK_PATH}
                 PATH_SUFFIXES Lib lib
-        )
+)
         if (NOT VIRTOOLS_SDK_${_lib}_LIB)
             message(FATAL_ERROR "Virtools SDK library '${_lib}' not found under ${VIRTOOLS_SDK_PATH}.")
         endif ()
@@ -175,7 +175,7 @@ if (NOT TARGET VxMath OR NOT TARGET CK2)
             set_target_properties(${_lib} PROPERTIES
                     IMPORTED_LOCATION "${VIRTOOLS_SDK_${_lib}_LIB}"
                     INTERFACE_INCLUDE_DIRECTORIES "${VIRTOOLS_SDK_INCLUDE_DIR}"
-            )
+)
         endif ()
     endforeach ()
 endif ()
@@ -206,12 +206,6 @@ set(CKBB_ALL_MODULES
         WorldEnvironment
 
         # Custom building blocks
-        physics_RT
-        TT_DatabaseManager_RT
-        TT_Gravity_RT
-        TT_InterfaceManager_RT
-        TT_ParticleSystems_RT
-        TT_Toolbox_RT
 )
 
 foreach (_test_module IN LISTS CKBB_TEST_MODULES)
@@ -223,7 +217,7 @@ endforeach ()
 if (NOT WIN32)
     list(REMOVE_ITEM CKBB_ALL_MODULES
             MidiManager
-    )
+)
 endif ()
 
 # Create individual options for each module
@@ -234,126 +228,14 @@ if (NOT CKBB_BUILD_ALL_MODULES)
 endif ()
 
 # =============================================================================
-# Helper function for creating building block modules
-# =============================================================================
-function(ckbb_configure_version_resource OUT_VAR TARGET_NAME FILE_DESCRIPTION ORIGINAL_FILENAME)
-    if (NOT CKBB_VERSION_OVERRIDE MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$")
-        message(FATAL_ERROR "CKBB_VERSION_OVERRIDE must be a numeric four-part version")
-    endif ()
-
-    string(REPLACE "." ";" _ckbb_version_parts "${CKBB_VERSION_OVERRIDE}")
-    list(GET _ckbb_version_parts 0 CKBB_RC_VERSION_MAJOR)
-    list(GET _ckbb_version_parts 1 CKBB_RC_VERSION_MINOR)
-    list(GET _ckbb_version_parts 2 CKBB_RC_VERSION_PATCH)
-    list(GET _ckbb_version_parts 3 CKBB_RC_VERSION_TWEAK)
-
-    set(CKBB_RC_VERSION_STRING "${CKBB_VERSION_OVERRIDE}")
-    set(CKBB_RC_TARGET "${TARGET_NAME}")
-    set(CKBB_RC_DESCRIPTION "${FILE_DESCRIPTION}")
-    set(CKBB_RC_ORIGINAL_FILENAME "${ORIGINAL_FILENAME}")
-    set(_ckbb_version_resource "${CMAKE_CURRENT_BINARY_DIR}/${TARGET_NAME}Version.generated.rc")
-
-    configure_file(
-            "${PROJECT_SOURCE_DIR}/Version.rc.in"
-            "${_ckbb_version_resource}"
-            @ONLY
-    )
-
-    set(${OUT_VAR} "${_ckbb_version_resource}" PARENT_SCOPE)
-endfunction()
-
-function(ckbb_add_module TARGET_NAME)
-    cmake_parse_arguments(MODULE "" "OUTPUT_NAME" "SOURCES;LINKS" ${ARGN})
-
-    if (CKBB_BUILD_SHARED)
-        set(_module_sources ${MODULE_SOURCES})
-        set(_module_output_name "${TARGET_NAME}")
-        if (MODULE_OUTPUT_NAME)
-            set(_module_output_name "${MODULE_OUTPUT_NAME}")
-        endif ()
-        if (DEFINED CKBB_VERSION_OVERRIDE)
-            list(FILTER _module_sources EXCLUDE REGEX "\\.rc$")
-            if (WIN32)
-                ckbb_configure_version_resource(
-                        _module_version_resource
-                        ${_module_output_name}
-                        "${_module_output_name} Building Block"
-                        "${_module_output_name}.dll"
-                )
-                list(APPEND _module_sources "${_module_version_resource}")
-            endif ()
-        endif ()
-
-        add_library(${TARGET_NAME} SHARED ${_module_sources})
-        target_include_directories(${TARGET_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-        target_compile_features(${TARGET_NAME} PRIVATE cxx_std_17)
-        target_link_libraries(${TARGET_NAME} PRIVATE CK2 VxMath ${MODULE_LINKS})
-        set_target_properties(${TARGET_NAME} PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-                LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-                ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-        )
-
-        if (MODULE_OUTPUT_NAME)
-            set_target_properties(${TARGET_NAME} PROPERTIES OUTPUT_NAME "${MODULE_OUTPUT_NAME}")
-        endif ()
-
-        if (CKBB_INSTALL)
-            install(TARGETS ${TARGET_NAME}
-                    RUNTIME DESTINATION BuildingBlocks COMPONENT Runtime
-                    LIBRARY DESTINATION BuildingBlocks COMPONENT Runtime
-            )
-        endif ()
-    endif ()
-
-    if (CKBB_BUILD_STATIC)
-        # Static libraries should not compile Windows resources (.rc).
-        set(CKBB_STATIC_SOURCES ${MODULE_SOURCES})
-        list(FILTER CKBB_STATIC_SOURCES EXCLUDE REGEX "\\.rc$")
-
-        add_library(${TARGET_NAME}Static STATIC ${CKBB_STATIC_SOURCES})
-        target_include_directories(${TARGET_NAME}Static PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-        target_compile_features(${TARGET_NAME}Static PRIVATE cxx_std_17)
-
-        # Prefer static deps if available.
-        set(_ck2_dep CK2)
-        if (TARGET CK2Static)
-            set(_ck2_dep CK2Static)
-        endif ()
-        set(_vxmath_dep VxMath)
-        if (TARGET VxMathStatic)
-            set(_vxmath_dep VxMathStatic)
-        endif ()
-
-        target_link_libraries(${TARGET_NAME}Static PRIVATE ${_ck2_dep} ${_vxmath_dep} ${MODULE_LINKS})
-        set_target_properties(${TARGET_NAME}Static PROPERTIES
-                ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-                POSITION_INDEPENDENT_CODE ON
-        )
-
-        if (MODULE_OUTPUT_NAME)
-            # Avoid name collision with the DLL import library.
-            set_target_properties(${TARGET_NAME}Static PROPERTIES OUTPUT_NAME "${MODULE_OUTPUT_NAME}Static")
-        endif ()
-
-        if (CKBB_INSTALL)
-            install(TARGETS ${TARGET_NAME}Static
-                    ARCHIVE DESTINATION lib COMPONENT Development
-            )
-        endif ()
-    endif ()
-endfunction()
-
-# =============================================================================
 # Add subdirectories for enabled modules
 # =============================================================================
 set(CKBB_BUILT_MODULES "")
 
-# Physics reuses the IVP targets from physics_RT when both are enabled.
-set(_ckbb_build_order ${CKBB_ALL_MODULES})
-list(REMOVE_ITEM _ckbb_build_order physics_RT)
-list(PREPEND _ckbb_build_order physics_RT)
-foreach (MODULE IN LISTS _ckbb_build_order)
+foreach (MODULE IN LISTS CKBB_ALL_MODULES)
+    if (MODULE IN_LIST CKBB_EXCLUDED_MODULES)
+        continue()
+    endif ()
     set(BUILD_THIS_MODULE OFF)
 
     if (CKBB_BUILD_ALL_MODULES)

@@ -26,3 +26,7 @@ function(ckbb_configure_test_runtime target)
         endforeach ()
     endif ()
 endfunction()
+
+function(ckbb_use_test_headers target)
+    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tests")
+endfunction()
