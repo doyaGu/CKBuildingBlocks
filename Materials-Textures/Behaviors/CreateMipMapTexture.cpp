@@ -14,7 +14,7 @@ CKERROR CreateMipMapTextureCallBack(const CKBehaviorContext &behcontext);
 
 CKObjectDeclaration *FillBehaviorCreateMipMapTextureDecl()
 {
-    CKObjectDeclaration *od = CreateCKObjectDeclaration("Set MipMap Texture");
+    CKObjectDeclaration *od = CreateCKObjectDeclaration("Create MipMap Texture");
     od->SetDescription("Set the 'Full Size Texture' to contain the given mipmap textures.");
 
     od->SetCategory("Materials-Textures/Texture");
@@ -30,7 +30,7 @@ CKObjectDeclaration *FillBehaviorCreateMipMapTextureDecl()
 
 CKERROR CreateCreateMipMapTextureProto(CKBehaviorPrototype **pproto)
 {
-    CKBehaviorPrototype *proto = CreateCKBehaviorPrototype("Set MipMap Texture");
+    CKBehaviorPrototype *proto = CreateCKBehaviorPrototype("Create MipMap Texture");
     if (!proto)
         return CKERR_OUTOFMEMORY;
 
