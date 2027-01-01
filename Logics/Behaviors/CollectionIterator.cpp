@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
 //
-//					Is In Collection
+//					Collection Iterator
 //
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
@@ -53,7 +53,7 @@ CKERROR CreateCollectionIteratorProto(CKBehaviorPrototype **pproto)
 
     proto->DeclareInParameter("Collection", CKPGUID_OBJECTARRAY);
 
-    proto->DeclareOutParameter("Element", CKPGUID_OBJECT);
+    proto->DeclareOutParameter("Element", CKPGUID_BEOBJECT);
     proto->DeclareOutParameter("Index", CKPGUID_INT, "0");
 
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
