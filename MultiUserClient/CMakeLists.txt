@@ -40,3 +40,30 @@ ckbb_add_module(MultiUserClient
         Behaviors/OwnerChanged.cpp
         Behaviors/SetPredictionPeriod.cpp
 )
+
+if(TARGET VSManager2 OR TARGET VSManager2Static)
+    foreach(target MultiUserClient MultiUserClientStatic)
+        if(TARGET ${target})
+            target_sources(${target} PRIVATE
+                MultiuserConnection.h
+                MultiuserConnection.cpp
+                MultiuserParameters.cpp
+                MultiuserSessions.cpp
+                MultiuserMessages.cpp
+                DistributedObjects.cpp
+                Prediction.h
+                Prediction.cpp
+            )
+            target_compile_definitions(${target} PRIVATE CKBB_VSMANAGER2 NOMINMAX)
+            target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Managers/VSManager2")
+            if(target STREQUAL "MultiUserClientStatic")
+                target_link_libraries(${target} PRIVATE NK2Static)
+            else()
+                target_link_libraries(${target} PRIVATE NK2)
+            endif()
+        endif()
+    endforeach()
+    if(TARGET VSManager2 AND TARGET MultiUserClient)
+        add_dependencies(MultiUserClient VSManager2)
+    endif()
+endif()
