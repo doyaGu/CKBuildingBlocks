@@ -1,36 +1,23 @@
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
 //
-//		            Gauge2
+//		            Gauge
 //
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
 #include "CKAll.h"
 
-#define SIZEMODE_CUT        0
-#define SIZEMODE_STRETCH    1
-
 #define IN_ON               0
 #define IN_OFF              1
-#define IN_PAUSE            2
 
 #define OUT_EXITON          0
 #define OUT_EXITOFF         1
-#define OUT_EXITPAUSE       2
 
 #define PIN_PROGRESSION     0
 #define PIN_ORIENTATION     1
 #define PIN_STRETCH         2
 
-// Version 1
 #define PLOCAL_RECT         0
-#define PLOCAL_TARGET_V1    1
-
-// Version2
-#define PLOCAL_RECT         0
-#define PLOCAL_ON           1
-#define PLOCAL_PAUSED       2
-#define PLOCAL_TARGET_V2    3
 
 CKObjectDeclaration *FillBehaviorGaugeDecl();
 CKERROR CreateGaugeProto(CKBehaviorPrototype **pproto);
@@ -45,11 +32,9 @@ CKObjectDeclaration *FillBehaviorGaugeDecl()
     /* rem:
     <SPAN CLASS=in>On : </SPAN>Activates the Progression Bar.<BR>
     <SPAN CLASS=in>Off : </SPAN>Deactivates the Progression Bar.<BR>
-    <SPAN CLASS=in>Pause/Resume : </SPAN>Pause/Resume the Progression Bar.<BR>
     <BR>
     <SPAN CLASS=out>Exit On : </SPAN>This output is activated after entering by 'On'.<BR>
     <SPAN CLASS=out>Exit Off : </SPAN>This output is activated after entering by 'Off'.<BR>
-    <SPAN CLASS=out>Exit Off : </SPAN>This output is activated after entering by 'Pause/Resume'.<BR>
     <BR>
     <SPAN CLASS=setting>Size Mode : </SPAN> - <BR>
     <SPAN CLASS=setting>Orientation : </SPAN> - <BR>
@@ -62,7 +47,7 @@ CKObjectDeclaration *FillBehaviorGaugeDecl()
     od->SetGuid(CKGUID(0x6a777fc4, 0x1dc17b23));
     od->SetAuthorGuid(VIRTOOLS_GUID);
     od->SetAuthorName("Virtools");
-    od->SetVersion(0x00020000);
+    od->SetVersion(0x00010000);
     od->SetCreationFunction(CreateGaugeProto);
     od->SetCompatibleClassId(CKCID_2DENTITY);
     od->SetCategory("Visuals/2D");
@@ -77,19 +62,15 @@ CKERROR CreateGaugeProto(CKBehaviorPrototype **pproto)
 
     proto->DeclareInput("On");
     proto->DeclareInput("Off");
-    proto->DeclareInput("Pause/Resume");
 
     proto->DeclareOutput("Exit On");
     proto->DeclareOutput("Exit Off");
-    proto->DeclareOutput("Exit Pause/Resume");
 
     proto->DeclareInParameter("Bar Progression", CKPGUID_PERCENTAGE, "100");
     proto->DeclareInParameter("Orientation", CKPGUID_SPRITETEXTALIGNMENT, "4");
     proto->DeclareInParameter("Stretch", CKPGUID_BOOL, "TRUE");
 
     proto->DeclareLocalParameter("", CKPGUID_RECT);
-    proto->DeclareLocalParameter("", CKPGUID_BOOL, FALSE);
-    proto->DeclareLocalParameter("", CKPGUID_BOOL, FALSE);
 
     proto->SetFunction(Gauge);
     proto->SetBehaviorCallbackFct(GaugeCallBack);
@@ -99,42 +80,14 @@ CKERROR CreateGaugeProto(CKBehaviorPrototype **pproto)
     return CK_OK;
 }
 
-void ResetTarget(CKBehavior *beh, CK2dEntity *e)
+static void CaptureGaugeRect(CKBehavior *beh, CK2dEntity *ent)
 {
-    if (CKIsChildClassOf(e, CKCID_2DENTITY))
-    {
-        // restore initial condition if object has initial conditions
-        CKScene *scene = beh->GetCKContext()->GetCurrentScene();
-        if (e->IsInScene(scene))
-        {
-            CKStateChunk *chunk = scene->GetObjectInitialValue(e);
-            if (chunk)
-            {
-                e->Load(chunk, NULL);
-                return;
-            }
-        }
-
-        VxRect rect;
-        beh->GetLocalParameterValue(PLOCAL_RECT, &rect);
-
-        // rect has not been initialized, break
-        if (rect.left + rect.right + rect.top + rect.bottom == 0)
-            return;
-
-        e->UseSourceRect(FALSE);
-        if (e->IsHomogeneousCoordinates())
-            e->SetHomogeneousRect(rect);
-        else
-            e->SetRect(rect);
-        if (!CKIsChildClassOf(e, CKCID_SPRITE))
-        {
-            VxRect r;
-            r.left = r.top = 0;
-            r.right = r.bottom = 1;
-            e->SetSourceRect(r);
-        }
-    }
+    VxRect rect;
+    if (ent->IsHomogeneousCoordinates())
+        ent->GetHomogeneousRect(rect);
+    else
+        ent->GetRect(rect);
+    beh->SetLocalParameterValue(PLOCAL_RECT, &rect);
 }
 
 int Gauge(const CKBehaviorContext &behcontext)
@@ -142,93 +95,19 @@ int Gauge(const CKBehaviorContext &behcontext)
     CKBehavior *beh = behcontext.Behavior;
     CK2dEntity *ent = (CK2dEntity *)beh->GetTarget();
 
-    int version = beh->GetVersion();
-    if (version == 0x00020000)
+    if (beh->IsInputActive(IN_OFF))
     {
-        CKBOOL isOn = FALSE;
-        CKBOOL isPaused = FALSE;
-        beh->GetLocalParameterValue(PLOCAL_ON, &isOn);
-        beh->GetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-
-        // OFF
-        if (beh->IsInputActive(IN_OFF))
-        {
-            beh->ActivateInput(IN_OFF, FALSE);
-            beh->ActivateOutput(OUT_EXITOFF);
-
-            if (isOn)
-            {
-                // restore the initial rect of the 2D Frame
-                CK2dEntity *e = (CK2dEntity *)beh->GetTarget();
-                ResetTarget(beh, e);
-
-                isOn = FALSE;
-                beh->SetLocalParameterValue(PLOCAL_ON, &isOn);
-                isPaused = FALSE;
-                beh->SetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-            }
-        }
-
-        // ON
-        else if (beh->IsInputActive(IN_ON))
-        {
-            beh->ActivateOutput(OUT_EXITON);
-            beh->ActivateInput(IN_ON, FALSE);
-
-            if (!isOn)
-            {
-                // store the current rect of the 2D Frame as the 100% size
-                CK2dEntity *e = (CK2dEntity *)beh->GetTarget();
-                if (CKIsChildClassOf(e, CKCID_2DENTITY))
-                {
-                    VxRect rect;
-                    if (e->IsHomogeneousCoordinates())
-                        e->GetHomogeneousRect(rect);
-                    else
-                        e->GetRect(rect);
-                    beh->SetLocalParameterValue(PLOCAL_RECT, &rect);
-                }
-
-                isOn = TRUE;
-                beh->SetLocalParameterValue(PLOCAL_ON, &isOn);
-                isPaused = FALSE;
-                beh->SetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-            }
-        }
-
-        // PAUSE
-        else if (beh->IsInputActive(IN_PAUSE))
-        {
-            beh->ActivateInput(IN_PAUSE, FALSE);
-            beh->ActivateOutput(OUT_EXITPAUSE);
-
-            if (isOn)
-            {
-                isPaused = !isPaused;
-                beh->SetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-            }
-        }
-
-        if (!isOn || isPaused)
-            return CKBR_OK;
+        beh->ActivateInput(IN_OFF, FALSE);
+        beh->ActivateOutput(OUT_EXITOFF);
+        return CKBR_OK;
     }
-    else
-    { // version 0x00010000
 
-        // OFF
-        if (beh->IsInputActive(IN_OFF))
-        {
-            beh->ActivateInput(IN_OFF, FALSE);
-            beh->ActivateOutput(OUT_EXITOFF);
-            return CKBR_OK;
-        }
-
-        // ON
-        else if (beh->IsInputActive(IN_ON))
-        {
-            beh->ActivateOutput(OUT_EXITON);
-            beh->ActivateInput(IN_ON, FALSE);
-        }
+    if (beh->IsInputActive(IN_ON))
+    {
+        beh->ActivateOutput(OUT_EXITON);
+        beh->ActivateInput(IN_ON, FALSE);
+        if (ent)
+            CaptureGaugeRect(beh, ent);
     }
 
     if (ent)
@@ -374,199 +253,35 @@ int Gauge(const CKBehaviorContext &behcontext)
 CKERROR GaugeCallBack(const CKBehaviorContext &behcontext)
 {
     CKBehavior *beh = behcontext.Behavior;
-    if (beh->GetVersion() == 0x00010000)
+    CK2dEntity *ent = (CK2dEntity *)beh->GetTarget();
+    if (!ent || !CKIsChildClassOf(ent, CKCID_2DENTITY))
+        return CK_OK;
+    switch (behcontext.CallbackMessage)
     {
-
-        switch (behcontext.CallbackMessage)
-        {
-        case CKM_BEHAVIOREDITED:
-        {
-            CK2dEntity *oldTarget = NULL;
-            CK2dEntity *target = (CK2dEntity *)beh->GetTarget();
-
-            if (beh->GetTargetParameter())
-            {
-                // target parameter added
-                if (beh->GetLocalParameterCount() == 1)
-                {
-                    if (CKIsChildClassOf(beh->GetOwner(), CKCID_2DENTITY))
-                        oldTarget = (CK2dEntity *)beh->GetOwner();
-                    // create local that will memorize target
-                    // resetTarget=TRUE;
-                    CKParameterLocal *local = beh->CreateLocalParameter("", CKPGUID_2DENTITY);
-                    if (local)
-                        beh->SetLocalParameterValue(PLOCAL_TARGET_V1, &target);
-                }
-                // target already exist, check with local that store old target
-                else if (beh->GetLocalParameterCount() == 2)
-                {
-                    beh->GetLocalParameterValue(PLOCAL_TARGET_V1, &oldTarget);
-                    if (oldTarget != target) // target change, update local storing target
-                        //(available only when target parameter exists)
-                        beh->SetLocalParameterValue(PLOCAL_TARGET_V1, &target);
-                }
-            }
-            else
-            {
-                // target parameter removed
-                if (beh->GetLocalParameterCount() == 2)
-                {
-                    beh->GetLocalParameterValue(PLOCAL_TARGET_V1, &oldTarget);
-
-                    // remove local parameter
-                    CKParameterLocal *local = beh->RemoveLocalParameter(PLOCAL_TARGET_V1);
-                    if (local)
-                        behcontext.Context->DestroyObject(local->GetID(), CK_DESTROY_NONOTIFY);
-                }
-                // same target as before
-                else
-                    oldTarget = target;
-            }
-            if (oldTarget == target)
-                break;
-            ResetTarget(beh, oldTarget);
-            // then continue as an attach / load
-        }
-        case CKM_BEHAVIORATTACH:
-        {
-            CK2dEntity *e = (CK2dEntity *)beh->GetTarget();
-            if (CKIsChildClassOf(e, CKCID_2DENTITY))
-            {
-                VxRect rect;
-                if (e->IsHomogeneousCoordinates())
-                    e->GetHomogeneousRect(rect);
-                else
-                    e->GetRect(rect);
-                beh->SetLocalParameterValue(PLOCAL_RECT, &rect);
-            }
-        }
+    case CKM_BEHAVIORATTACH:
+    case CKM_BEHAVIORLOAD:
+        CaptureGaugeRect(beh, ent);
         break;
-        case CKM_BEHAVIORLOAD:
-        case CKM_BEHAVIORRESET:
-        case CKM_BEHAVIORDEACTIVATESCRIPT:
-        case CKM_BEHAVIORDETACH:
-        {
-            if (behcontext.Context->IsInClearAll()) // do not restore target state if in clear all
-                break;                              // or worse restore IC, since it will crash later because the entity
-            // would be reattached to 2droot and crash at the next render
-            CK2dEntity *e = (CK2dEntity *)beh->GetTarget();
-            ResetTarget(beh, e);
-        }
-        break;
-        case CKM_BEHAVIORPAUSE:
-        case CKM_BEHAVIORSETTINGSEDITED:
-        case CKM_BEHAVIORRESUME:
-        case CKM_BEHAVIORACTIVATESCRIPT:
-        case CKM_BEHAVIORNEWSCENE:
-            break;
-        }
-        return CKBR_OK;
-    }
-    else // beh->GetVersion() == 0x00020000
+    case CKM_BEHAVIORRESET:
+    case CKM_BEHAVIORDEACTIVATESCRIPT:
+    case CKM_BEHAVIORDETACH:
     {
-        CKBOOL isOn = FALSE;
-        CKBOOL isPaused = FALSE;
-        beh->GetLocalParameterValue(PLOCAL_ON, &isOn);
-        beh->GetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-
-        switch (behcontext.CallbackMessage)
-        {
-        case CKM_BEHAVIOREDITED:
-        {
-            CK2dEntity *oldTarget = NULL;
-            CK2dEntity *target = (CK2dEntity *)beh->GetTarget();
-
-            if (beh->GetTargetParameter())
-            {
-                // target parameter added
-                if (beh->GetLocalParameterCount() == 3)
-                {
-                    if (CKIsChildClassOf(beh->GetOwner(), CKCID_2DENTITY))
-                        oldTarget = (CK2dEntity *)beh->GetOwner();
-                    // create local that will memorize target
-                    // resetTarget=TRUE;
-                    CKParameterLocal *local = beh->CreateLocalParameter("", CKPGUID_2DENTITY);
-                    if (local)
-                        beh->SetLocalParameterValue(PLOCAL_TARGET_V2, &target);
-                }
-                // target already exist, check with local that store old target
-                else if (beh->GetLocalParameterCount() == 4)
-                {
-                    beh->GetLocalParameterValue(PLOCAL_TARGET_V2, &oldTarget);
-                    if (oldTarget != target) // target change, update local storing target
-                        //(available only when target parameter exists)
-                        beh->SetLocalParameterValue(PLOCAL_TARGET_V2, &target);
-                }
-            }
-            else
-            {
-                // target parameter removed
-                if (beh->GetLocalParameterCount() == 4)
-                {
-                    beh->GetLocalParameterValue(PLOCAL_TARGET_V2, &oldTarget);
-
-                    // remove local parameter
-                    CKParameterLocal *local = beh->RemoveLocalParameter(PLOCAL_TARGET_V2);
-                    if (local)
-                        behcontext.Context->DestroyObject(local->GetID(), CK_DESTROY_NONOTIFY);
-                }
-                // same target as before
-                else
-                    oldTarget = target;
-            }
-            if (oldTarget == target)
-                break;
-
-            if (isOn)
-            {
-                ResetTarget(beh, oldTarget);
-
-                if (CKIsChildClassOf(target, CKCID_2DENTITY))
-                {
-                    VxRect rect;
-                    if (target->IsHomogeneousCoordinates())
-                        target->GetHomogeneousRect(rect);
-                    else
-                        target->GetRect(rect);
-                    beh->SetLocalParameterValue(PLOCAL_RECT, &rect);
-                }
-            }
+        if (behcontext.Context->IsInClearAll())
             break;
-        }
-        case CKM_BEHAVIORATTACH:
-        case CKM_BEHAVIORLOAD:
+        VxRect rect;
+        beh->GetLocalParameterValue(PLOCAL_RECT, &rect);
+        ent->UseSourceRect(FALSE);
+        if (ent->IsHomogeneousCoordinates())
+            ent->SetHomogeneousRect(rect);
+        else
+            ent->SetRect(rect);
+        if (!CKIsChildClassOf(ent, CKCID_SPRITE))
         {
-            isOn = FALSE;
-            beh->SetLocalParameterValue(PLOCAL_ON, &isOn);
-            isPaused = FALSE;
-            beh->SetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
+            VxRect full(0.f, 0.f, 1.f, 1.f);
+            ent->SetSourceRect(full);
         }
         break;
-        case CKM_BEHAVIORRESET:
-        case CKM_BEHAVIORDEACTIVATESCRIPT:
-        case CKM_BEHAVIORDETACH:
-        {
-            if (isOn)
-            {
-                if (behcontext.Context->IsInClearAll()) // do not restore target state if in clear all
-                    break;                              // or worse restore IC, since it will crash later because the entity
-                // would be reattached to 2droot and crash at the next render
-                CK2dEntity *e = (CK2dEntity *)beh->GetTarget();
-                ResetTarget(beh, e);
-                isOn = FALSE;
-                beh->SetLocalParameterValue(PLOCAL_ON, &isOn);
-                isPaused = FALSE;
-                beh->SetLocalParameterValue(PLOCAL_PAUSED, &isPaused);
-            }
-        }
-        break;
-        case CKM_BEHAVIORPAUSE:
-        case CKM_BEHAVIORSETTINGSEDITED:
-        case CKM_BEHAVIORRESUME:
-        case CKM_BEHAVIORACTIVATESCRIPT:
-        case CKM_BEHAVIORNEWSCENE:
-            break;
-        }
-        return CKBR_OK;
     }
+    }
+    return CK_OK;
 }
