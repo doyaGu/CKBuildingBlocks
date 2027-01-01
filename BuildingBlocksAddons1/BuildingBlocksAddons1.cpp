@@ -159,6 +159,7 @@ void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg)
     RegisterBehavior(reg, FillBehaviorTimeSettingsDecl);
 
     // Texture
+    RegisterBehavior(reg, FillBehaviorGetTextureInfoDecl);
     RegisterBehavior(reg, FillBehaviorMovieLoaderDecl);
     RegisterBehavior(reg, FillBehaviorPixelValueDecl);
 

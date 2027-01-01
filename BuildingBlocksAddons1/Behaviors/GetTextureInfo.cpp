@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
 //
-//		            GetTextureInfo
+//		            Get Texture Info
 //
 /////////////////////////////////////////////////////
 /////////////////////////////////////////////////////
@@ -60,22 +60,24 @@ CKERROR CreateGetTextureInfoProto(CKBehaviorPrototype **pproto)
 //-------------------------------------------------
 int GetTextureInfo(const CKBehaviorContext &behcontext)
 {
-    // we get the behavior
     CKBehavior *beh = behcontext.Behavior;
 
     beh->ActivateInput(0, FALSE);
 
-    // Gets the texture to cut
     CKTexture *texture = (CKTexture *)beh->GetTarget();
     if (!texture)
         return CKERR_OUTOFMEMORY;
 
-    CKPathSplitter path(texture->GetSlotFileName(0));
+    CKSTRING name = texture->GetMovieFileName();
+    if (!name)
+        name = texture->GetSlotFileName(0);
+    char empty[] = "";
+    CKPathSplitter path(name ? name : empty);
 
     XString fileName = path.GetName();
     fileName << path.GetExtension();
 
-    beh->SetOutputParameterValue(0, fileName.Str(), fileName.Length() + 1);
+    beh->SetOutputParameterValue(0, (void *)(fileName.Length() ? fileName.Str() : empty), fileName.Length() + 1);
 
     int priority = texture->GetPriority();
     beh->SetOutputParameterValue(1, &priority);
