@@ -65,6 +65,7 @@ PLUGIN_EXPORT void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg);
 /**********************************************************************************/
 void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg)
 {
+    RegisterBehavior(reg, FillBehaviorCDPlayerDecl);
     RegisterBehavior(reg, FillBehaviorWavePlayDecl);
     RegisterBehavior(reg, FillBehaviorPlaySoundInstanceDecl);
     // Control
