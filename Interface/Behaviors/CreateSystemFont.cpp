@@ -87,10 +87,9 @@ CKERROR CreateCreateSystemFontProto(CKBehaviorPrototype **pproto)
     proto->DeclareInParameter("Underline", CKPGUID_BOOL, "FALSE");
 
     proto->DeclareOutParameter("Font Created", CKPGUID_FONT);
-    proto->DeclareOutParameter("Texture Created", CKPGUID_TEXTURE);
 
     proto->DeclareSetting("Texture Resolution", CKPGUID_FONTRESOLUTION, "512x512");
-    proto->DeclareSetting("Full Charset", CKPGUID_BOOL, "FALSE");
+    proto->DeclareSetting("Full Charset", CKPGUID_BOOL, "TRUE");
     proto->DeclareSetting("Render Control Characters", CKPGUID_BOOL, "FALSE");
     proto->DeclareSetting("Dynamic Texture", CKPGUID_BOOL, "TRUE");
 
@@ -126,7 +125,7 @@ int CreateSystemFont(const CKBehaviorContext &behcontext)
         return CKBR_PARAMETERERROR;
     int systemFontIndex = -1;
     beh->GetInputParameterValue(1, &systemFontIndex);
-    if (systemFontIndex == -1)
+    if (systemFontIndex == -1 || !font || !behcontext.Context->GetPlayerRenderContext())
         return CKBR_PARAMETERERROR;
 
     int weight = 400;
@@ -159,8 +158,6 @@ int CreateSystemFont(const CKBehaviorContext &behcontext)
     int fontCreated = font->CreateTextureFont(fontName, texture, tZone, charNumber, FALSE, 0);
     beh->SetOutputParameterValue(0, &fontCreated);
 
-    beh->SetOutputParameterObject(1, texture);
-
     beh->ActivateOutput(0);
     return CKBR_OK;
 }
@@ -171,7 +168,7 @@ CKERROR CreateSystemFontCallback(const CKBehaviorContext &behcontext)
 
     switch (behcontext.CallbackMessage)
     {
-    case CKM_BEHAVIORCREATE:
+    case CKM_BEHAVIORATTACH:
     {
         CKParameterManager *pm = behcontext.Context->GetParameterManager();
         if (!pm)
