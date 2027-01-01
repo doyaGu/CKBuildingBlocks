@@ -29,7 +29,6 @@ PLUGIN_EXPORT void RegisterBehaviorDeclarations(XObjectDeclarationArray *reg);
 #define CKPGUID_GAUGE_ORIENTATION (0x3391466e, 0x27ce3568)
 #define CKPGUID_FRAMESYNC CKDEFINEGUID(0x5e4c1dcf, 0x662c4495)
 #define CKPGUID_BEHAVSYNC CKDEFINEGUID(0x677f3843, 0x4e7a3fd0)
-#define CKPGUID_APIENUM CKDEFINEGUID(0xebe7d72, 0x4a07b9f)
 
 CKPluginInfo g_PluginInfo;
 
@@ -74,9 +73,6 @@ CKERROR InitInstance(CKContext *context)
     // Time Settings
     pm->RegisterNewEnum(CKPGUID_FRAMESYNC, "Frame Rate", "Free=1,Synchronize to Screen=2,Limit=3");
     pm->RegisterNewEnum(CKPGUID_BEHAVSYNC, "Behavioral Rate", "Linked to Frame Rate=1,Limit=2");
-
-    // Hardware Level enum
-    pm->RegisterNewEnum(CKPGUID_APIENUM, "Rasterizer Api", "Unknown=0,OpenGL=1,DirectX5=2,DirectX7=3,DirectX8=4,DirectX9=5");
 #endif
 
     return CK_OK;

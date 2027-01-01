@@ -11,8 +11,6 @@ CKObjectDeclaration *FillBehaviorHardwareLevelDecl();
 CKERROR CreateHardwareLevelProto(CKBehaviorPrototype **);
 int HardwareLevel(const CKBehaviorContext &behcontext);
 
-#define CKPGUID_APIENUM CKDEFINEGUID(0xebe7d72, 0x4a07b9f)
-
 CKObjectDeclaration *FillBehaviorHardwareLevelDecl()
 {
     CKObjectDeclaration *od = CreateCKObjectDeclaration("Hardware Level");
@@ -58,8 +56,6 @@ CKERROR CreateHardwareLevelProto(CKBehaviorPrototype **pproto)
     proto->DeclareOutput("Hardware");
     proto->DeclareOutput("Software");
 
-    proto->DeclareOutParameter("Current Api", CKPGUID_APIENUM);
-
     proto->SetBehaviorFlags((CK_BEHAVIOR_FLAGS)(CK_BEHAVIORPROTOTYPE_NORMAL));
     proto->SetFlags(CK_BEHAVIORPROTOTYPE_NORMAL);
     proto->SetFunction(HardwareLevel);
@@ -84,38 +80,8 @@ int HardwareLevel(const CKBehaviorContext &behcontext)
     VxDriverDesc *drdesc;
     drdesc = behcontext.Context->GetRenderManager()->GetRenderDriverDescription(currentdriver);
 
-    int api = 0;
-    switch (drdesc->Caps2D.Family)
-    {
-    case CKRST_DIRECTX:
-        if (drdesc->Caps3D.CKRasterizerSpecificCaps & CKRST_SPECIFICCAPS_DX5)
-        {
-            api = 2;
-        }
-        else if (drdesc->Caps3D.CKRasterizerSpecificCaps & CKRST_SPECIFICCAPS_DX7)
-        {
-            api = 3;
-        }
-        else if (drdesc->Caps3D.CKRasterizerSpecificCaps & CKRST_SPECIFICCAPS_DX8)
-        {
-            api = 4;
-        }
-        else
-        {
-            api = 0;
-        }
-        break;
-
-    case CKRST_OPENGL:
-        api = 1;
-        break;
-
-    default:
-        api = 0;
-        break;
-    }
-
-    beh->SetOutputParameterValue(0, &api);
+    if (!drdesc)
+        return CKBR_BEHAVIORERROR;
 
     beh->ActivateInput(0, FALSE);
     if (drdesc->Caps3D.CKRasterizerSpecificCaps & CKRST_SPECIFICCAPS_HARDWARETL)
