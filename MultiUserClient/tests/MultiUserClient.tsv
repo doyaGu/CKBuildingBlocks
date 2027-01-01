@@ -1,0 +1,418 @@
+47D00915-30B4050E
+56495254-4F4F4C53
+B	Create Session	47D00915-30B4050E	65536	19	Multiuser/Session Management	Creates a session on a server.	Create Session	1	512	1	Virtools
+M	09BF5763-63575CEC
+I	Create
+O	Created
+O	Waiting For Answer
+O	Error
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Session Type	7D8B49DA-70543E08	1	0,0,0,0
+i	Session Name	6BD010E2-115617EA	1	<none>
+i	Maximum Players	5A5716FD-44E276D7	1	2
+i	Password	6BD010E2-115617EA	1	<none>
+o	Session ID	5A5716FD-44E276D7	2	<none>
+o	Maximum Players	5A5716FD-44E276D7	2	<none>
+o	Error	33E95413-7A043413	2	<none>
+l	Long Session	1AD52A8E-5E741920	3	FALSE
+3D3B500C-0A9605EA
+56495254-4F4F4C53
+B	Join Session	3D3B500C-0A9605EA	65536	19	Multiuser/Session Management	Adds the user (client) to a session.	Join Session	1	1024	1	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Joined
+O	Waiting For Answer
+O	Error
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Session ID	5A5716FD-44E276D7	1	<none>
+i	Password	6BD010E2-115617EA	1	<none>
+o	Master ID	5A5716FD-44E276D7	2	<none>
+o	Error	33E95413-7A043413	2	<none>
+65EC721A-5EDA2A8C
+56495254-4F4F4C53
+B	Leave Session	65EC721A-5EDA2A8C	65536	19	Multiuser/Session Management	Removes the user (client) from the current session.	Leave Session	1	0	1	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Left
+O	Error
+O	Waiting For Answer
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Error	33E95413-7A043413	2	<none>
+l		5A5716FD-44E276D7	0	<none>
+l	Wait Confirmation	1AD52A8E-5E741920	3	TRUE
+0CD44E52-639167C1
+56495254-4F4F4C53
+B	Get Session State	0CD44E52-639167C1	65536	19	Multiuser/Session Management	Returns the state of the current session.	Get Session State	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	On
+I	Off
+O	Exit On
+O	Exit Off
+O	Session Closed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Removed ?	1AD52A8E-5E741920	2	<none>
+3FE2615A-37911A60
+56495254-4F4F4C53
+B	Get Sessions List	3FE2615A-37911A60	65536	19	Multiuser/Session Management	Returns the list of sessions available on a server.	Get Sessions List	1	1024	0	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Next
+O	Out
+O	Waiting
+O	Error
+O	Session
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Session Type	7D8B49DA-70543E08	1	0,0,0,0
+i	List Full Sessions?	1AD52A8E-5E741920	1	TRUE
+i	List Private Sessions?	1AD52A8E-5E741920	1	TRUE
+i	List Locked Sessions?	1AD52A8E-5E741920	1	TRUE
+o	Sessions	5A5716FD-44E276D7	2	<none>
+o	Session ID	5A5716FD-44E276D7	2	<none>
+o	Session Name	6BD010E2-115617EA	2	<none>
+o	Session Master	6BD010E2-115617EA	2	<none>
+o	Users	5A5716FD-44E276D7	2	<none>
+o	Max Players	5A5716FD-44E276D7	2	<none>
+o	Full?	1AD52A8E-5E741920	2	<none>
+o	Private?	1AD52A8E-5E741920	2	<none>
+o	Locked?	1AD52A8E-5E741920	2	<none>
+36194244-75C95C4D
+56495254-4F4F4C53
+B	Set User Name	36194244-75C95C4D	65536	19	Multiuser/User Management	Sets the user name.	Set User Name	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	User Name	6BD010E2-115617EA	1	User
+616377B3-4B904D0C
+56495254-4F4F4C53
+B	Lock Session	616377B3-4B904D0C	65536	19	Multiuser/Session Management	Locks the current session; no more users can join (Session master only).	Lock Session	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Locked
+O	Error
+O	Waiting For Answer
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Error	33E95413-7A043413	2	<none>
+32FE02F6-03327E7C
+56495254-4F4F4C53
+B	Unlock Session	32FE02F6-03327E7C	65536	19	Multiuser/Session Management	Unlocks the current session (Session master only).	Unlock Session	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	UnLocked
+O	Error
+O	Waiting For Answer
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Error	33E95413-7A043413	2	<none>
+2BB8314E-4EA3163B
+56495254-4F4F4C53
+B	Remove User	2BB8314E-4EA3163B	65536	19	Multiuser/Session Management	Removes a user from the current session (Session master only).	Remove User	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	User ID	5A5716FD-44E276D7	1	<none>
+00B82492-615E2604
+56495254-4F4F4C53
+B	Get Incoming User	00B82492-615E2604	65536	19	Multiuser/User Management	Gets information about the user joining the current session.	Get Incoming User	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Stop
+I	Next
+O	Out
+O	Incoming
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	User ID	5A5716FD-44E276D7	2	<none>
+o	User Name	6BD010E2-115617EA	2	<none>
+589A6446-44DA70A6
+56495254-4F4F4C53
+B	Get Outgoing User	589A6446-44DA70A6	65536	19	Multiuser/User Management	Gets information about the user leaving the current session.	Get Outgoing User	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Stop
+I	Next
+O	Out
+O	Outgoing
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	User ID	5A5716FD-44E276D7	2	<none>
+082C43CC-746721A3
+56495254-4F4F4C53
+B	User Name Modified	082C43CC-746721A3	65536	19	Multiuser/User Management	Detects when the name of a user changes.	User Name Modified	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Stop
+I	Next
+O	Out
+O	User
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	User ID	5A5716FD-44E276D7	2	<none>
+o	User Name	6BD010E2-115617EA	2	<none>
+1C985A48-34A16F1E
+56495254-4F4F4C53
+B	Network Send Message	1C985A48-34A16F1E	65536	19	Multiuser/Message Management	Sends a message to a specific user or to all users in the current session.	Network Send Message	1	66048	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+i	Dest (User ID)	5A5716FD-44E276D7	1	<none>
+l	Reliable?	1AD52A8E-5E741920	3	TRUE
+l	Single?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Master?	1AD52A8E-5E741920	3	FALSE
+39CA25D3-14F14DC3
+56495254-4F4F4C53
+B	Network Send Message To List	39CA25D3-14F14DC3	65536	19	Multiuser/Message Management	Sends a message to a list of users in the current session.	Network Send Message To List	1	66048	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+i	Dests (Users IDs)	024D52F1-678223B2	1	<none>
+l	Reliable?	1AD52A8E-5E741920	3	TRUE
+l	Single?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Local Client?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Master?	1AD52A8E-5E741920	3	FALSE
+0D2A5943-499E1E23
+56495254-4F4F4C53
+B	Network Send Array Message	0D2A5943-499E1E23	65536	19	Multiuser/Message Management	Sends the contents of an array as a message to a specific user or to all users of in current session.	Network Send Array Message	1	65536	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+i	Dest (User ID)	5A5716FD-44E276D7	1	<none>
+i	Array	024D52F1-678223B2	1	<none>
+i	Starting Row	5A5716FD-44E276D7	1	0
+i	Ending Row	5A5716FD-44E276D7	1	-1
+i	Starting Column	5A5716FD-44E276D7	1	0
+i	Ending Column	5A5716FD-44E276D7	1	-1
+l	Reliable?	1AD52A8E-5E741920	3	TRUE
+l	Single?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Master?	1AD52A8E-5E741920	3	FALSE
+36026D85-002A4B6F
+56495254-4F4F4C53
+B	Network Send Array Message To List	36026D85-002A4B6F	65536	19	Multiuser/Message Management	Sends the contents of an array as a message to a list of users in the current session.	Network Send Array Message To List	1	65536	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+i	Dests (User IDs)	024D52F1-678223B2	1	<none>
+i	Array	024D52F1-678223B2	1	<none>
+i	Starting Row	5A5716FD-44E276D7	1	0
+i	Ending Row	5A5716FD-44E276D7	1	-1
+i	Starting Column	5A5716FD-44E276D7	1	0
+i	Ending Column	5A5716FD-44E276D7	1	-1
+l	Reliable?	1AD52A8E-5E741920	3	TRUE
+l	Single?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Local Client?	1AD52A8E-5E741920	3	FALSE
+l	Exclude Master?	1AD52A8E-5E741920	3	FALSE
+24DF70AF-47446657
+56495254-4F4F4C53
+B	Network Wait Message	24DF70AF-47446657	65536	19	Multiuser/Message Management	Waits for a network message from other users in the current session.	Network Wait Message	1	132096	1	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Stop
+I	Next
+O	Out
+O	Message
+O	Error
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+o	Sender (User ID)	5A5716FD-44E276D7	2	<none>
+o	Private ?	1AD52A8E-5E741920	2	<none>
+l		5A5716FD-44E276D7	0	0
+00EA3EAE-022D7E20
+56495254-4F4F4C53
+B	Network Wait Array Message	00EA3EAE-022D7E20	65536	19	Multiuser/Message Management	Waits for network messages from other users in the current session and writes the data to an array.	Network Wait Array Message	1	131072	1	Virtools
+M	09BF5763-63575CEC
+I	In
+I	Stop
+I	Next
+O	Out
+O	Message
+O	Error
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Message	03881E12-5BA34E2B	1	<none>
+i	Array	024D52F1-678223B2	1	<none>
+i	First Column	5A5716FD-44E276D7	1	0
+i	Append ?	1AD52A8E-5E741920	1	FALSE
+o	Sender (User ID)	5A5716FD-44E276D7	2	<none>
+o	Private ?	1AD52A8E-5E741920	2	<none>
+l		5A5716FD-44E276D7	0	0
+692306A2-56160EEE
+56495254-4F4F4C53
+B	Get Session Time	692306A2-56160EEE	65536	19	Multiuser/Session Management	Returns the session time.	Get Session Time	1	0	0	Virtools
+M	09BF5763-63575CEC
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Session Time	1BB75BC0-33D65818	2	<none>
+245C482D-4FF6678C
+56495254-4F4F4C53
+B	Manage Distributed Classes	245C482D-4FF6678C	65536	19	Multiuser/Distributed Object	Creates and configures distributed classes.	Manage Distributed Classes	1	524288	1	Virtools
+M	14EF3294-7D9D118B
+148E2DDA-03D603B8
+56495254-4F4F4C53
+B	Distributed Object Created	148E2DDA-03D603B8	65536	19	Multiuser/Distributed Object	Detects the creation of a distributed object.	Distributed Object Created	1	134217728	1	Virtools
+M	14EF3294-7D9D118B
+I	On
+I	Off
+I	Next
+O	Exit On
+O	Exit Off
+O	Object
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Creation Time	1BB75BC0-33D65818	2	<none>
+o	Object Name	6BD010E2-115617EA	2	<none>
+o	Distributed Object ID	5A5716FD-44E276D7	2	<none>
+o	Owner ID	5A5716FD-44E276D7	2	<none>
+l	Class	3A6326F3-224F2AA7	3	-1
+l		5A5716FD-44E276D7	0	-1
+4C9D1539-051C48D9
+56495254-4F4F4C53
+B	Create Distributed Object	4C9D1539-051C48D9	65536	19	Multiuser/Distributed Object	Creates a distributed object, and binds it to a BeObject.	Create Distributed Object	1	67108864	1	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Exit In
+O	Succeeded
+O	Failed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+i	Object Name	6BD010E2-115617EA	1	<none>
+o	Distributed Object ID	5A5716FD-44E276D7	2	<none>
+l	Class	3A6326F3-224F2AA7	3	-1
+l		5A5716FD-44E276D7	0	-1
+l	Timeout	54B4422B-730F0F4F	3	1m 0s 0ms
+l		54B4422B-730F0F4F	0	0m 0s 0ms
+6CC9154D-6EA87FED
+56495254-4F4F4C53
+B	Get User Properties	6CC9154D-6EA87FED	65536	19	Multiuser/Distributed Object	Gets user property values for a distributed object.	Get User Properties	1	134217728	1	Virtools
+M	14EF3294-7D9D118B
+I	On
+I	Off
+O	Exit On
+O	Exit Off
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+l	Class	3A6326F3-224F2AA7	3	-1
+l		5A5716FD-44E276D7	0	-1
+2618006E-21B3779D
+56495254-4F4F4C53
+B	Set User Properties	2618006E-21B3779D	65536	19	Multiuser/Distributed Object	Sets user property values for a distributed object.	Set User Properties	1	67108864	1	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Out
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+l	Class	3A6326F3-224F2AA7	3	-1
+l		5A5716FD-44E276D7	0	-1
+0B8B11A8-081A32E0
+56495254-4F4F4C53
+B	Bind Distributed Object	0B8B11A8-081A32E0	65536	19	Multiuser/Distributed Object	Binds a distributed object to a BeObject.	Bind Distributed Object	1	0	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Succeeded
+O	Failed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Distributed Object ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+7EA91CA2-6F9357C3
+56495254-4F4F4C53
+B	Control Distributed Object	7EA91CA2-6F9357C3	65536	19	Multiuser/Distributed Object	Takes control of a distributed object.	Control Distributed Object	1	0	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Exit In
+O	Succeeded
+O	Failed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+l	Timeout	54B4422B-730F0F4F	3	1m 0s 0ms
+l		54B4422B-730F0F4F	0	0m 0s 0ms
+4EA237EB-53D7674A
+56495254-4F4F4C53
+B	Release Distributed Object	4EA237EB-53D7674A	65536	19	Multiuser/Distributed Object	Drops a distributed object.	Release Distributed Object	1	0	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Succeeded
+O	Failed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+68BC2BD6-78650046
+56495254-4F4F4C53
+B	Destroy Distributed Object	68BC2BD6-78650046	65536	19	Multiuser/Distributed Object	Destroys a distributed object.	Destroy Distributed Object	1	67108864	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Succeeded
+O	Failed
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+50132A5D-7785008C
+56495254-4F4F4C53
+B	Distributed Object Destroyed	50132A5D-7785008C	65536	19	Multiuser/Distributed Object	Detects the destruction of a distributed object.	Distributed Object Destroyed	1	134217728	1	Virtools
+M	14EF3294-7D9D118B
+I	On
+I	Off
+I	Next
+O	Exit On
+O	Exit Off
+O	Object
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+o	Object	71D80779-402F42F3	2	<none>
+o	Distributed Object ID	5A5716FD-44E276D7	2	<none>
+4B9061E6-151C07BF
+56495254-4F4F4C53
+B	User Property Modified	4B9061E6-151C07BF	65536	19	Multiuser/Distributed Object	Returns the value for a user defined property of a distributed object.	User Property Modified	1	134217728	1	Virtools
+M	14EF3294-7D9D118B
+I	On
+I	Off
+I	Next Value
+O	Exit On
+O	Exit Off
+O	New Value
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+o	Update Time	1BB75BC0-33D65818	2	<none>
+o	Parameter	47884C3F-432C2C20	2	<none>
+l	Class	3A6326F3-224F2AA7	3	-1
+l	Parameter Needed	6BD010E2-115617EA	3	<none>
+l		5A5716FD-44E276D7	0	-1
+l		50766059-159D4BDE	0	<none>
+413178B0-7EBF56C3
+56495254-4F4F4C53
+B	Set Prediction	413178B0-7EBF56C3	65536	19	Multiuser/Distributed Object	Modifies prediction settings for a distributed object property (native or user).	Set Prediction	1	16777216	1	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Out
+l	Class	3A6326F3-224F2AA7	3	-1
+l	Parameter Name	6BD010E2-115617EA	3	<none>
+2D25018B-53054B6C
+56495254-4F4F4C53
+B	Get Current Owner	2D25018B-53054B6C	65536	19	Multiuser/Distributed Object	Tests if the distributed object has an owner.	Get Current Owner	1	0	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Self
+O	Other
+O	None
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+o	Owner ID	5A5716FD-44E276D7	2	<none>
+2E8C0774-18C54A2C
+56495254-4F4F4C53
+B	Owner Changed	2E8C0774-18C54A2C	65536	19	Multiuser/Distributed Object	Detects change of owner	Owner Changed	1	134217728	1	Virtools
+M	14EF3294-7D9D118B
+I	On
+I	Off
+O	Exit On
+O	Exit Off
+O	New Owner
+O	Object Released
+i	Connection ID	5A5716FD-44E276D7	1	<none>
+i	Object	71D80779-402F42F3	1	<none>
+o	Owner ID	5A5716FD-44E276D7	2	<none>
+46235F1B-7D4D3862
+56495254-4F4F4C53
+B	Set Prediction Period	46235F1B-7D4D3862	65536	19	Multiuser/Distributed Object	Sets the period used by predicted parameters.	Set Prediction Period	1	0	0	Virtools
+M	14EF3294-7D9D118B
+I	In
+O	Out
+i	Period	54B4422B-730F0F4F	1	0m 0s 50ms
