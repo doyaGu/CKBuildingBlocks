@@ -199,6 +199,7 @@ set(CKBB_ALL_MODULES
         MidiManager
         Narratives
         ParticleSystems
+        Physics
         Sounds
         Visuals
         WorldEnvironment
@@ -347,7 +348,11 @@ endfunction()
 # =============================================================================
 set(CKBB_BUILT_MODULES "")
 
-foreach (MODULE IN LISTS CKBB_ALL_MODULES)
+# Physics reuses the IVP targets from physics_RT when both are enabled.
+set(_ckbb_build_order ${CKBB_ALL_MODULES})
+list(REMOVE_ITEM _ckbb_build_order physics_RT)
+list(PREPEND _ckbb_build_order physics_RT)
+foreach (MODULE IN LISTS _ckbb_build_order)
     set(BUILD_THIS_MODULE OFF)
 
     if (CKBB_BUILD_ALL_MODULES)
