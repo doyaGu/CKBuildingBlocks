@@ -198,6 +198,7 @@ set(CKBB_ALL_MODULES
         MeshModifiers
         MidiManager
         Narratives
+        ParticleSystems
         Sounds
         Visuals
         WorldEnvironment

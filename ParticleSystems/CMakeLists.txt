@@ -1,0 +1,48 @@
+# ParticleSystems
+
+ckbb_add_module(ParticleSystems
+        SOURCES ParticleSystems.cpp
+                ParticleGuids.h
+                Particle.h
+                Particle.cpp
+                ParticleTools.h
+                ParticleTools.cpp
+                ParticleManager.h
+                ParticleManager.cpp
+                ParticleEmitter.h
+                ParticleEmitter.cpp
+                PointEmitter.h
+                PointEmitter.cpp
+                LineEmitter.h
+                LineEmitter.cpp
+                PlanarEmitter.h
+                PlanarEmitter.cpp
+                CubicEmitter.h
+                CubicEmitter.cpp
+                DiscEmitter.h
+                DiscEmitter.cpp
+                ObjectEmitter.h
+                ObjectEmitter.cpp
+                CurveEmitter.h
+                CurveEmitter.cpp
+                CylindricalEmitter.h
+                CylindricalEmitter.cpp
+                SphericalEmitter.h
+                SphericalEmitter.cpp
+                ParticleSystemRenderCallbacks.h
+                ParticleSystemRenderCallbacks.cpp
+                ParticleSystemDeflectors.cpp
+                ParticleSystemInteractors.cpp
+                ParticleSystemMeshes.cpp
+                GeneralParticleSystem.h
+                GeneralParticleSystem.cpp
+                PointParticleSystem.cpp
+                LinearParticleSystem.cpp
+                PlanarParticleSystem.cpp
+                CubicParticleSystem.cpp
+                DiscParticleSystem.cpp
+                ObjectParticleSystem.cpp
+                CurveParticleSystem.cpp
+                CylindricalParticleSystem.cpp
+                SphericalParticleSystem.cpp
+)
