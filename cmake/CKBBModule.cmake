@@ -51,7 +51,8 @@ function(ckbb_add_module TARGET_NAME)
 
         add_library(${TARGET_NAME} SHARED ${_module_sources})
         target_include_directories(${TARGET_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-        target_compile_features(${TARGET_NAME} PRIVATE cxx_std_17)
+        target_compile_features(${TARGET_NAME} PRIVATE cxx_std_11)
+        set_target_properties(${TARGET_NAME} PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
         target_link_libraries(${TARGET_NAME} PRIVATE CK2 VxMath ${MODULE_LINKS})
         set_target_properties(${TARGET_NAME} PROPERTIES
                 RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
@@ -78,7 +79,8 @@ function(ckbb_add_module TARGET_NAME)
 
         add_library(${TARGET_NAME}Static STATIC ${CKBB_STATIC_SOURCES})
         target_include_directories(${TARGET_NAME}Static PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-        target_compile_features(${TARGET_NAME}Static PRIVATE cxx_std_17)
+        target_compile_features(${TARGET_NAME}Static PRIVATE cxx_std_11)
+        set_target_properties(${TARGET_NAME}Static PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 
         # Prefer static deps if available.
         set(_ck2_dep CK2)
