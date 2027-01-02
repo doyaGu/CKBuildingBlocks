@@ -133,7 +133,7 @@ void MultiuserConnection::WriteArray(VNKMessageWriter &w, CKBehavior *b)
     CKDataArray *a = (CKDataArray *)b->GetInputParameterObject(3);
     if (!a)
         return;
-    int first = std::max(0, ReadInput(b, 4)), last = ReadInput(b, 5, -1), col = std::max(0, ReadInput(b, 6)),
+    int first = XMax(0, ReadInput(b, 4)), last = ReadInput(b, 5, -1), col = XMax(0, ReadInput(b, 6)),
         end = ReadInput(b, 7, -1);
     if (last < 0 || last >= a->GetRowCount())
         last = a->GetRowCount() - 1;

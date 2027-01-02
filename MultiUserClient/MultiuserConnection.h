@@ -4,7 +4,6 @@
 #include "CKMultiuserManager.h"
 #include "VSManager2.h"
 #include "Prediction.h"
-#include <algorithm>
 #include "VxTimeProfiler.h"
 #include <cmath>
 #include "XNHashTable.h"

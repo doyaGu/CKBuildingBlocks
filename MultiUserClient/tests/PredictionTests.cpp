@@ -115,7 +115,10 @@ static void CheckFrames(CKGUID type, int count, const Frame *frames)
     const float positions[][3] = {{0, 0, 0}, {.5f, -1, 3}, {1.3f, 2, -2}, {-4.1f, 1, 0}, {5, 2.5f, 3}, {6, 1, 9}};
     const float rotations[][4] = {{0, 0, 0, 1}, {0, 0, .6f, .8f}, {0, 0, .8f, .6f},
                                   {0, 0, 1, 0}, {.6f, 0, .8f, 0}, {.5f, .5f, .5f, .5f}};
-    MUProperty field = {"Value", type, TRUE};
+    MUProperty field;
+    field.Name = "Value";
+    field.Type = type;
+    field.Predict = TRUE;
     field.Settings.MinSend = 3;
     field.Settings.MaxSend = 7;
     field.Settings.Threshold = .02f;
@@ -164,7 +167,10 @@ static void CheckFrames(CKGUID type, int count, const Frame *frames)
 
 static void CheckReversal()
 {
-    MUProperty field = {"Position", CKPGUID_VECTOR, TRUE};
+    MUProperty field;
+    field.Name = "Position";
+    field.Type = CKPGUID_VECTOR;
+    field.Predict = TRUE;
     field.Settings.Threshold = .02f;
     field.Settings.ToleranceMin = .1f;
     const int states[] = {2, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0};
@@ -229,7 +235,10 @@ int main()
     CheckFrames(CKPGUID_QUATERNION, 4, Rotations);
     CheckReversal();
     CheckAnimation();
-    MUProperty field = {"Speed", CKPGUID_FLOAT, TRUE};
+    MUProperty field;
+    field.Name = "Speed";
+    field.Type = CKPGUID_FLOAT;
+    field.Predict = TRUE;
     MUPredictionSettings &p = field.Settings;
     p.MinSend = 3;
     p.MaxSend = 6;
