@@ -71,7 +71,6 @@ CKERROR CreateNoiseProto(CKBehaviorPrototype **pproto)
 #define NP 12 /* 2^N */
 #define NM 0xfff
 
-namespace {
 const CKGUID NoiseGuid(0x4e524e47, 0x4d455348);
 class MeshNoiseState : public CKBaseManager {
 public:
@@ -83,8 +82,6 @@ public:
     float noise3(const VxVector &);
     void init();
 };
-}
-
 void DestroyMeshNoise(CKContext *context) { delete context->GetManagerByGuid(NoiseGuid); }
 
 float noise3(CKContext *context, const VxVector &value) {

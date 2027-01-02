@@ -7,7 +7,6 @@
 #include <math.h>
 #include "perlin.h"
 
-namespace {
 const CKGUID NoiseGuid(0x4e524e47, 0x4c4f4749);
 class LogicsNoiseState : public CKBaseManager {
 public:
@@ -21,11 +20,10 @@ public:
     float noise3(float *);
     void init();
 };
-LogicsNoiseState &NoiseForContext(CKContext *context) {
+static LogicsNoiseState &NoiseForContext(CKContext *context) {
     auto *state = static_cast<LogicsNoiseState *>(context->GetManagerByGuid(NoiseGuid));
     if (!state) state = new LogicsNoiseState(context);
     return *state;
-}
 }
 
 void DestroyLogicsNoise(CKContext *context) {
